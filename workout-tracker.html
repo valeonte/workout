@@ -200,57 +200,62 @@
 
   const PLAN = {
     mon: {
-      label: 'Mon', sub: 'Full gym · legs',
+      label: 'Mon', sub: 'Full gym \u00b7 machines',
       ex: [
         { id: 'row-wu', name: 'Rowing', target: '5 min easy', kind: 'time', def: 300, note: 'Warm-up, steady pace.',
-          alts: [{ n: 'Stationary Bike', d: 'Rower taken — keep resistance low' }, { n: 'Cross-Trainer', d: 'Low impact' }] },
+          alts: [{ n: 'Stationary Bike', d: 'Rower taken \u2014 keep resistance low' }, { n: 'Cross-Trainer', d: 'Low impact' }] },
 
-        { id: 'sq-ohp', name: 'Squat → Overhead Press', target: '3 × 8',
-          note: 'One continuous rep: squat, stand, press overhead on the way up. Full depth now, heels raised.',
-          alts: [{ n: 'DB Squat → DB Overhead Press', d: 'Rack taken — same pattern, one DB per hand' },
-                 { n: 'Smith Squat → DB Press', d: 'Both racks busy — do the press separately after' }] },
+        { id: 'leg-press', name: 'Leg Press', target: '3 \u00d7 10', flag: 'care',
+          note: 'Both legs, heaviest set of the day. Stop at roughly 90\u00b0 knee bend \u2014 set the seat so you physically cannot go deeper, do not judge it by feel mid-set.',
+          alts: [{ n: 'Hack Squat', d: 'Same depth limit \u2014 stop at 90\u00b0' },
+                 { n: 'Goblet Squat', d: 'Machines busy \u2014 moderate DB, controlled' }] },
 
-        { id: 'leg-press', name: 'Leg Press', target: '3 × 10', flag: 'care',
-          note: 'Both legs. Stop at roughly 90° knee bend — set the seat so you physically cannot go deeper, do not judge it by feel mid-set.',
-          alts: [{ n: 'Single-Leg Leg Press', d: 'Progression — start well under half your two-leg weight' },
-                 { n: 'Hack Squat', d: 'Same depth limit — stop at 90°' },
-                 { n: 'Goblet Squat', d: 'Machines busy — moderate DB, controlled' }] },
+        { id: 'leg-press-high', name: 'Single-Leg Press \u2014 Foot High', target: '3 \u00d7 10 / leg', flag: 'care',
+          note: 'Foot placed high on the platform. Less knee flexion, more glute and hamstring. Start well under half your two-leg weight \u2014 the whole stack is on one limb. Load set by the operated side.',
+          alts: [{ n: 'Leg Press (both legs, foot high)', d: 'If single-leg aggravates anything' },
+                 { n: 'Hip Thrust', d: 'Machine taken \u2014 similar hip emphasis' }] },
 
-        { id: 'dl-ur', name: 'Deadlift → Upright Row', target: '3 × 8',
-          note: 'One continuous rep: pull to lockout, then keep pulling into the upright row.',
-          alts: [{ n: 'DB Deadlift → DB Upright Row', d: 'Rack taken' },
-                 { n: 'Trap Bar Deadlift → DB Upright Row', d: 'Kinder on the low back' }] },
+        { id: 'leg-press-low', name: 'Single-Leg Press \u2014 Foot Low', target: '3 \u00d7 10 / leg', flag: 'care',
+          note: 'Foot placed low on the platform. More knee flexion and more quad \u2014 so the 90\u00b0 cap matters most here. Lighter than the foot-high version.',
+          alts: [{ n: 'Leg Press (both legs, foot low)', d: 'If single-leg aggravates anything' },
+                 { n: 'Single-Leg Extension', d: 'Machine taken \u2014 lighter quad work' }] },
 
-        { id: 'split-sq', name: 'Split Squat', target: '3 × 8 / leg', flag: 'care',
-          note: 'Depth as tolerated on the operated knee. Back off if anything pinches.',
-          alts: [{ n: 'Rear-Foot Elevated Split Squat', d: 'Harder — only if depth is comfortable' },
-                 { n: 'Reverse Lunge', d: 'Often easier on the knee than stepping forward' }] },
+        { id: 'leg-ext-both', name: 'Leg Extension', target: '3 \u00d7 12', flag: 'care',
+          note: 'Both legs. Top half of the range only, light. Open-chain \u2014 stop if anything pinches inside the joint. Thursday carries the single-leg version.',
+          alts: [{ n: 'Single-Leg Leg Extension', d: 'Progression \u2014 exposes the side-to-side gap' },
+                 { n: 'Terminal Knee Extension (band)', d: 'More conservative fallback' }] },
 
-        { id: 'pullup', name: 'Assisted Pull-Up', target: '3 × 8',
+        { id: 'ham-seated', name: 'Seated Hamstring Curl', target: '3 \u00d7 12',
+          note: 'Both legs. Unrestricted \u2014 stronger hamstrings are protective for the knee.',
+          alts: [{ n: 'Lying Hamstring Curl', d: 'Seated machine taken' },
+                 { n: 'Single-Leg Hamstring Curl', d: 'Progression \u2014 one side at a time' }] },
+
+        { id: 'hip-abd', name: 'Hip Abduction', target: '3 \u00d7 15', flag: 'care',
+          note: 'Pushing the legs apart, outward. Glute medius \u2014 this is the muscle that stops the knee caving inward, so it is directly protective. Pause briefly at the widest point.',
+          alts: [{ n: 'Band Lateral Walk', d: 'Machine taken \u2014 band above the knees' },
+                 { n: 'Side-Lying Leg Raise', d: 'Bodyweight fallback' }] },
+
+        { id: 'hip-add', name: 'Hip Adduction', target: '3 \u00d7 15', flag: 'care',
+          note: 'Squeezing the legs together, inward. Inner thigh and groin \u2014 matters for medial stability and for cutting on court. Superset with abduction to save time: alternate the two with minimal rest.',
+          alts: [{ n: 'Copenhagen Plank', d: 'Machine taken \u2014 start short, it is demanding' },
+                 { n: 'Ball Squeeze', d: 'Ball between the knees, squeeze and hold' }] },
+
+        { id: 'calf-press-soleus', name: 'Soleus Calf Press', target: '3 \u00d7 15', flag: 'care',
+          note: 'On the leg press with knees bent, pushing through the balls of the feet. Bent knee is what targets the soleus rather than the calf above it. Slow up, slow down.',
+          alts: [{ n: 'Seated Calf Raise', d: 'Same bent-knee soleus target' },
+                 { n: 'Bodyweight Soleus Raise', d: 'Knees bent against a wall \u2014 the original version' }] },
+
+        { id: 'pullup', name: 'Assisted Pull-Up', target: '3 \u00d7 8',
           note: 'Set the assist so the last rep is hard but not a grind.',
-          alts: [{ n: 'Cable Lat Pulldown', d: 'Wide grip — machine taken' },
-                 { n: 'Band-Assisted Pull-Up', d: 'No machine — loop a band under the knee' }] },
+          alts: [{ n: 'Cable Lat Pulldown', d: 'Wide grip \u2014 machine taken' },
+                 { n: 'Band-Assisted Pull-Up', d: 'No machine \u2014 loop a band under the knee' }] },
 
-        { id: 'chest-press', name: 'Machine Chest Press', target: '3 × 10',
-          alts: [{ n: 'Pec Deck', d: 'Press taken — more fly-biased but same area' },
+        { id: 'chest-press', name: 'Machine Chest Press', target: '3 \u00d7 10',
+          alts: [{ n: 'Pec Deck', d: 'Press taken \u2014 more fly-biased but same area' },
                  { n: 'Barbell Bench Press', d: 'If a bench is free' },
                  { n: 'DB Bench Press', d: 'Always available fallback' }] },
 
-        { id: 'ham-seated', name: 'Seated Hamstring Curl', target: '3 × 12',
-          note: 'Both legs. Unrestricted — stronger hamstrings are protective for the knee.',
-          alts: [{ n: 'Lying Hamstring Curl', d: 'Seated machine taken' },
-                 { n: 'Stiff-Leg Deadlift', d: 'Light weight, hinge pattern' }] },
-
-        { id: 'calf-seated', name: 'Seated Calf Raise', target: '3 × 15', flag: 'care',
-          note: 'Knees bent — this is the soleus work your physio prescribed. Slow up, slow down.',
-          alts: [{ n: 'Bodyweight Soleus Raise', d: 'Knees bent against a wall — the original version' },
-                 { n: 'Leg Press Calf Press', d: 'Knees softly bent, push through the balls of the feet' }] },
-
-        { id: 'curl', name: 'Cable Bicep Curl', target: '3 × 12',
-          alts: [{ n: 'DB Alternating Bicep Curl', d: 'Cable station busy' },
-                 { n: 'Barbell Curl', d: 'Straight or EZ bar' }] },
-
-        { id: 'plank', name: 'Plank', target: '3 × 40s', kind: 'time' }
+        { id: 'plank', name: 'Plank', target: '3 \u00d7 40s', kind: 'time' }
       ]
     },
 
