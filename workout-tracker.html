@@ -96,7 +96,7 @@
 
   .wt-head { width: 100%; display: flex; align-items: center; gap: 11px; padding: 14px 13px; text-align: left; }
   .wt-idx {
-    flex: 0 0 27px; height: 27px; border-radius: 50%;
+    flex: 0 0 auto; min-width: 27px; height: 27px; padding: 0 6px; border-radius: 14px;
     background: var(--ink-3); color: var(--muted);
     font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: .02em;
     display: grid; place-items: center;
@@ -190,7 +190,7 @@
   <div class="wt-list" id="wtList"></div>
 
   <div class="wt-foot">
-    <p>Pairs (A1 / A2): one set of each, then rest — the timer handles the switch. Leg press stays at ~90°, leg extension top half only. Lunge depth is pain-free range. This tracker isn't medical advice.</p>
+    <p>Straight sets, ordered so consecutive exercises work different areas. Same-machine pairs (e.g. 10a / 10b) are done set-for-set. Leg press stays at ~90°, leg extension top half only. Lunge depth is pain-free range. This tracker isn't medical advice.</p>
     <p>Friday is basketball — keep it light and build gradually, per physio.</p>
     <button class="wt-reset" id="wtReset">Clear all saved history</button>
   </div>
@@ -210,8 +210,8 @@
 (function () {
   const KEY = 'meniscus-routine-v3';
   const REST = 90;        // after a standalone exercise
-  const REST_PAIR = 75;   // after the second exercise of a pair
-  const SWITCH = 30;      // walk from A1 to A2
+  const REST_PAIR = 75;   // after the second half of a pair
+  const SWITCH = 20;      // swap to the other half of a same-machine pair
 
   // Generated from plan.py — edit the plan there, not here.
   const PLAN = {
@@ -240,7 +240,7 @@
         },
         {
           "id": "leg-press",
-          "g": "A",
+          "g": "leg-press",
           "name": "Leg Press",
           "target": "3 × 10",
           "flag": "care",
@@ -257,8 +257,26 @@
           ]
         },
         {
+          "id": "calf-press-soleus",
+          "g": "calf-press-soleus",
+          "name": "Soleus Calf Press",
+          "target": "3 × 15",
+          "flag": "care",
+          "note": "Straight after the leg press — stay on the sled and move your feet down so only the balls of the feet are on the platform. Knees bent is what targets the soleus rather than the calf above it. Slow up, slow down.",
+          "alts": [
+            {
+              "n": "Seated Calf Raise",
+              "d": "Same bent-knee soleus target"
+            },
+            {
+              "n": "Bodyweight Soleus Raise",
+              "d": "Knees bent against a wall"
+            }
+          ]
+        },
+        {
           "id": "pullup",
-          "g": "A",
+          "g": "pullup",
           "name": "Assisted Pull-Up",
           "target": "3 × 8",
           "note": "Set the assist so the last rep is hard but not a grind.",
@@ -274,26 +292,26 @@
           ]
         },
         {
-          "id": "leg-press-stagger",
-          "g": "B",
-          "name": "Staggered Leg Press",
-          "target": "3 × 10 / side",
+          "id": "leg-ext-both",
+          "g": "leg-ext-both",
+          "name": "Leg Extension",
+          "target": "3 × 12",
           "flag": "care",
-          "note": "Both feet on the platform, one high and one low. Do a set, then swap feet so each leg gets both positions. The low foot’s knee bends more, so the 90° cap applies to that knee. Lighter than the two-leg press — start with the operated leg in the high position.",
+          "note": "Both legs. Top half of the range only, light. Open-chain — stop if anything pinches inside the joint. Thursday carries the single-leg version.",
           "alts": [
             {
-              "n": "Leg Press (both legs, feet level)",
-              "d": "If the stagger aggravates anything"
+              "n": "Single-Leg Leg Extension",
+              "d": "Progression — exposes the side-to-side gap"
             },
             {
-              "n": "Hack Squat",
-              "d": "Machine taken — same 90° cap"
+              "n": "Cable Terminal Knee Extension",
+              "d": "Strap behind the knee, straighten against the cable — more conservative"
             }
           ]
         },
         {
           "id": "chest-press",
-          "g": "B",
+          "g": "chest-press",
           "name": "Machine Chest Press",
           "target": "3 × 10",
           "alts": [
@@ -312,26 +330,26 @@
           ]
         },
         {
-          "id": "leg-ext-both",
-          "g": "C",
-          "name": "Leg Extension",
-          "target": "3 × 12",
+          "id": "leg-press-stagger",
+          "g": "leg-press-stagger",
+          "name": "Staggered Leg Press",
+          "target": "3 × 10 / side",
           "flag": "care",
-          "note": "Both legs. Top half of the range only, light. Open-chain — stop if anything pinches inside the joint. Thursday carries the single-leg version.",
+          "note": "Both feet on the platform, one high and one low. Do a set, then swap feet so each leg gets both positions. The low foot’s knee bends more, so the 90° cap applies to that knee. Lighter than the two-leg press — start with the operated leg in the high position.",
           "alts": [
             {
-              "n": "Single-Leg Leg Extension",
-              "d": "Progression — exposes the side-to-side gap"
+              "n": "Leg Press (both legs, feet level)",
+              "d": "If the stagger aggravates anything"
             },
             {
-              "n": "Cable Terminal Knee Extension",
-              "d": "Strap behind the knee, straighten against the cable — more conservative"
+              "n": "Hack Squat",
+              "d": "Machine taken — same 90° cap"
             }
           ]
         },
         {
           "id": "sh-press",
-          "g": "C",
+          "g": "sh-press",
           "name": "Machine Shoulder Press",
           "target": "3 × 10",
           "note": "Takes over the overhead half of the squat combo on machine days.",
@@ -348,7 +366,7 @@
         },
         {
           "id": "ham-seated",
-          "g": "D",
+          "g": "ham-seated",
           "name": "Seated Hamstring Curl",
           "target": "3 × 12",
           "note": "Both legs. Unrestricted — stronger hamstrings are protective for the knee.",
@@ -365,7 +383,7 @@
         },
         {
           "id": "curl",
-          "g": "D",
+          "g": "curl",
           "name": "Cable Bicep Curl",
           "target": "3 × 12",
           "alts": [
@@ -381,7 +399,7 @@
         },
         {
           "id": "hip-abd",
-          "g": "E",
+          "g": "hip",
           "name": "Hip Abduction",
           "target": "3 × 15",
           "flag": "care",
@@ -399,7 +417,7 @@
         },
         {
           "id": "hip-add",
-          "g": "E",
+          "g": "hip",
           "name": "Hip Adduction",
           "target": "3 × 15",
           "flag": "care",
@@ -416,26 +434,8 @@
           ]
         },
         {
-          "id": "calf-press-soleus",
-          "g": "F",
-          "name": "Soleus Calf Press",
-          "target": "3 × 15",
-          "flag": "care",
-          "note": "On the leg press with knees bent, pushing through the balls of the feet. Bent knee is what targets the soleus rather than the calf above it. Slow up, slow down.",
-          "alts": [
-            {
-              "n": "Seated Calf Raise",
-              "d": "Same bent-knee soleus target"
-            },
-            {
-              "n": "Bodyweight Soleus Raise",
-              "d": "Knees bent against a wall"
-            }
-          ]
-        },
-        {
           "id": "ab-crunch",
-          "g": "F",
+          "g": "ab-crunch",
           "name": "Ab Crunch Machine",
           "target": "3 × 12",
           "note": "Seated, so nothing kneels on the operated knee.",
@@ -467,7 +467,7 @@
         },
         {
           "id": "sq-ohp",
-          "g": "A",
+          "g": "sq-ohp",
           "name": "Squat → Overhead Press",
           "target": "3 × 8",
           "note": "One continuous rep: squat, stand, press overhead on the way up. Full depth, heels raised.",
@@ -480,7 +480,7 @@
         },
         {
           "id": "bench",
-          "g": "B",
+          "g": "bench",
           "name": "Barbell Bench Press",
           "target": "3 × 8",
           "alts": [
@@ -496,7 +496,7 @@
         },
         {
           "id": "walk-lunge",
-          "g": "B",
+          "g": "walk-lunge",
           "name": "Walking Lunge",
           "target": "3 × 8 / leg",
           "flag": "care",
@@ -514,7 +514,7 @@
         },
         {
           "id": "trx-row",
-          "g": "C",
+          "g": "trx-row",
           "name": "TRX Row",
           "target": "3 × 10",
           "bw": true,
@@ -531,7 +531,7 @@
         },
         {
           "id": "sldl-bench",
-          "g": "C",
+          "g": "sldl-bench",
           "name": "Stiff-Leg Deadlift on Bench",
           "target": "3 × 8",
           "note": "Feet together on the bench, legs straight, small weight, hinge all the way down.",
@@ -544,7 +544,7 @@
         },
         {
           "id": "spanish-sq",
-          "g": "D",
+          "g": "spanish-sq",
           "name": "Spanish Squat",
           "target": "3 × 12",
           "flag": "care",
@@ -558,7 +558,7 @@
         },
         {
           "id": "deadbug",
-          "g": "D",
+          "g": "deadbug",
           "name": "Alternating Dead Bug",
           "target": "3 × 10",
           "bw": true
@@ -590,7 +590,7 @@
         },
         {
           "id": "cable-rdl-ur",
-          "g": "A",
+          "g": "cable-rdl-ur",
           "name": "Cable RDL → Upright Row",
           "target": "3 × 10",
           "note": "Straight bar on the low pulley, stand a step back. Hinge down with soft knees, stand tall, then pull the bar up to the chest — one continuous rep. Lighter than the barbell version, which suits the day before basketball.",
@@ -606,25 +606,8 @@
           ]
         },
         {
-          "id": "lat-pulldown",
-          "g": "B",
-          "name": "Cable Lat Pulldown",
-          "target": "3 × 10",
-          "note": "Wide grip. Monday is the assisted pull-up, so this varies the angle.",
-          "alts": [
-            {
-              "n": "Assisted Pull-Up",
-              "d": "Pulldown taken"
-            },
-            {
-              "n": "Machine High Row",
-              "d": "Same lats"
-            }
-          ]
-        },
-        {
           "id": "leg-ext",
-          "g": "B",
+          "g": "leg-ext",
           "name": "Single-Leg Leg Extension",
           "target": "3 × 10 / leg",
           "flag": "care",
@@ -641,24 +624,25 @@
           ]
         },
         {
-          "id": "incline-machine",
-          "g": "C",
-          "name": "Incline Machine Press",
+          "id": "lat-pulldown",
+          "g": "lat-pulldown",
+          "name": "Cable Lat Pulldown",
           "target": "3 × 10",
+          "note": "Wide grip. Monday is the assisted pull-up, so this varies the angle.",
           "alts": [
             {
-              "n": "Machine Chest Press",
-              "d": "Incline machine taken"
+              "n": "Assisted Pull-Up",
+              "d": "Pulldown taken"
             },
             {
-              "n": "Pec Deck",
-              "d": "More fly than press"
+              "n": "Machine High Row",
+              "d": "Same lats"
             }
           ]
         },
         {
           "id": "ham-lying",
-          "g": "C",
+          "g": "ham-lying",
           "name": "Lying Hamstring Curl",
           "target": "3 × 12",
           "note": "Both legs. Unrestricted.",
@@ -674,8 +658,24 @@
           ]
         },
         {
+          "id": "incline-machine",
+          "g": "incline-machine",
+          "name": "Incline Machine Press",
+          "target": "3 × 10",
+          "alts": [
+            {
+              "n": "Machine Chest Press",
+              "d": "Incline machine taken"
+            },
+            {
+              "n": "Pec Deck",
+              "d": "More fly than press"
+            }
+          ]
+        },
+        {
           "id": "hip-abd",
-          "g": "D",
+          "g": "hip",
           "name": "Hip Abduction",
           "target": "3 × 15",
           "flag": "care",
@@ -693,7 +693,7 @@
         },
         {
           "id": "hip-add",
-          "g": "D",
+          "g": "hip",
           "name": "Hip Adduction",
           "target": "3 × 15",
           "flag": "care",
@@ -711,7 +711,7 @@
         },
         {
           "id": "cs-row",
-          "g": "E",
+          "g": "cs-row",
           "name": "Chest-Supported Row",
           "target": "3 × 10",
           "note": "Chest on the pad takes the low back out of it.",
@@ -728,7 +728,7 @@
         },
         {
           "id": "calf-standing",
-          "g": "E",
+          "g": "calf-standing",
           "name": "Standing Calf Raise",
           "target": "3 × 15",
           "note": "Straight leg — hits the gastroc, complementing Monday’s bent-knee soleus work.",
@@ -745,7 +745,7 @@
         },
         {
           "id": "lat-raise-machine",
-          "g": "F",
+          "g": "lat-raise-machine",
           "name": "Machine Lateral Raise",
           "target": "3 × 12",
           "alts": [
@@ -761,7 +761,7 @@
         },
         {
           "id": "pushdown",
-          "g": "F",
+          "g": "pushdown",
           "name": "Cable Tricep Pushdown",
           "target": "3 × 12",
           "alts": [
@@ -887,7 +887,7 @@
     return repTarget(ex);
   }
 
-  // Consecutive exercises sharing a `g` letter form a pair. '' = warm-up.
+  // Consecutive exercises sharing a `g` key form a same-machine pair. '' = warm-up.
   function groupsOf(list) {
     const out = [];
     list.forEach(ex => {
@@ -898,9 +898,9 @@
     return out;
   }
 
-  function labelOf(grp, i) {
+  function labelOf(grp, i, n) {
     if (!grp.g) return 'W';
-    return grp.members.length > 1 ? grp.g + (i + 1) : grp.g;
+    return grp.members.length > 1 ? n + 'ab'[i] : String(n);
   }
 
   const shownName = ex => state.swaps[active + ':' + ex.id] || ex.name;
@@ -998,10 +998,12 @@
       </div>`;
     };
 
+    let n = 0;
     $('wtList').innerHTML = groupsOf(PLAN[active].ex).map(grp => {
-      const cards = grp.members.map((ex, i) => card(ex, labelOf(grp, i))).join('');
+      if (grp.g) n++;
+      const cards = grp.members.map((ex, i) => card(ex, labelOf(grp, i, n))).join('');
       return grp.members.length > 1
-        ? `<div class="wt-group"><div class="wt-grouphead"><b>Pair ${grp.g}</b> · one set each, then rest</div>${cards}</div>`
+        ? `<div class="wt-group"><div class="wt-grouphead"><b>Same machine</b> · one set each, then rest</div>${cards}</div>`
         : cards;
     }).join('');
 
