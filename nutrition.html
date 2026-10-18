@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Food log">
+<meta name="theme-color" content="#16181D">
+<title>Food log</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #16181D; min-height: 100%; }
+
+  .nt {
+    --ink: #16181D; --ink-2: #1E2128; --ink-3: #272B34; --line: #333845;
+    --paper: #EDEFF2; --muted: #8B93A3;
+    --go: #00C2B2; --go-dim: #0B4E4A;
+    --care: #FFB02E; --care-dim: #4A3410;
+    --over: #FF6B6B;
+    --display: 'Barlow Condensed', 'Oswald', 'Helvetica Neue', system-ui, sans-serif;
+    --body: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--ink); color: var(--paper); font-family: var(--body);
+    max-width: 560px; margin: 0 auto; padding: 0 0 60px;
+    -webkit-font-smoothing: antialiased; line-height: 1.45;
+  }
+  :where(.nt) button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  :where(.nt) input { font-family: inherit; }
+  .nt :focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+
+  /* header */
+  .nt-top { position: sticky; top: 0; z-index: 20; background: var(--ink); border-bottom: 1px solid var(--line);
+            padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
+  .nt-title { font-family: var(--display); font-size: 27px; font-weight: 700; letter-spacing: .02em;
+              text-transform: uppercase; line-height: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nt-title a { color: inherit; text-decoration: none; }
+  .nt-weeknav { display: flex; align-items: center; gap: 4px; font-family: var(--body); font-size: 11.5px;
+                font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .nt-weeknav button { width: 30px; height: 30px; border-radius: 8px; background: var(--ink-2); font-size: 14px; }
+  .nt-weeknav button:disabled { opacity: .35; cursor: default; }
+
+  .nt-days { display: flex; gap: 4px; margin: 12px 0 0; }
+  .nt-day { flex: 1; min-width: 0; padding: 8px 2px 9px; border-radius: 8px 8px 0 0; background: var(--ink-2); color: var(--muted);
+            font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+            border-bottom: 3px solid transparent; transition: .15s; }
+  .nt-day small { display: block; font-family: var(--body); font-size: 9.5px; font-weight: 500; letter-spacing: 0;
+                  opacity: .8; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nt-day[data-today="1"] { color: var(--paper); }
+  .nt-day[aria-selected="true"] { background: var(--ink-3); color: var(--paper); border-bottom-color: var(--go); }
+  .nt-day[data-future="1"] { opacity: .55; }
+
+  /* summary */
+  .nt-sum { padding: 12px 0 12px; }
+  .nt-sumrow { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+  .nt-sumlab { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); width: 58px; }
+  .nt-sumval { font-family: var(--display); font-size: 21px; font-weight: 700; letter-spacing: .02em; flex: 1; }
+  .nt-sumval span { font-family: var(--body); font-size: 11.5px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .nt-bar { height: 5px; background: var(--ink-3); border-radius: 3px; overflow: hidden; margin: 0 0 9px; }
+  .nt-bar i { display: block; height: 100%; background: var(--go); width: 0; transition: width .3s; }
+  .nt-bar[data-over="1"] i { background: var(--over); }
+  .nt-bar[data-kind="p"] i { background: var(--care); }
+
+  /* body */
+  .nt-status { font-size: 11.5px; color: var(--muted); padding: 6px 16px 0; min-height: 16px; }
+  .nt-list { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 9px; }
+
+  .nt-daycard { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+  .nt-dayhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nt-dayname { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: .01em; line-height: 1.1; }
+  .nt-dayname span { display: block; font-family: var(--body); font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .nt-daynote { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .nt-skip { flex: 0 0 auto; font-size: 12px; font-weight: 600; padding: 8px 11px; border-radius: 8px;
+             background: var(--ink); border: 1px solid var(--line); color: var(--muted); }
+  .nt-skip[data-on="1"] { background: var(--care-dim); border-color: var(--care); color: var(--care); }
+
+  .nt-card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; scroll-margin-top: 230px; }
+  .nt-card[data-done="1"] { border-color: var(--go-dim); }
+  .nt-head { width: 100%; display: flex; align-items: center; gap: 11px; padding: 13px; text-align: left; }
+  .nt-time { flex: 0 0 auto; min-width: 58px; padding: 4px 7px; border-radius: 14px; background: var(--ink-3); color: var(--muted);
+             font-family: var(--display); font-size: 14px; font-weight: 600; letter-spacing: .02em; text-align: center; }
+  .nt-card[data-done="1"] .nt-time { background: var(--go-dim); color: var(--go); }
+  .nt-headtext { flex: 1; min-width: 0; }
+  .nt-name { font-family: var(--display); font-size: 21px; font-weight: 600; letter-spacing: .01em; line-height: 1.12; }
+  .nt-logged { font-size: 12.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nt-card[data-done="1"] .nt-logged { color: var(--go); }
+  .nt-chev { flex: 0 0 auto; color: var(--muted); font-size: 12px; transition: transform .2s; }
+  .nt-card[aria-expanded="true"] .nt-chev { transform: rotate(90deg); }
+  .nt-body { display: none; padding: 0 13px 13px; }
+  .nt-card[aria-expanded="true"] .nt-body { display: block; }
+  .nt-why { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+
+  .nt-med { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; margin-bottom: 10px; border-radius: 8px;
+            background: var(--care-dim); color: var(--care); font-size: 13px; font-weight: 600; text-align: left; }
+  .nt-med b { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--care); display: grid; place-items: center; font-size: 13px; }
+  .nt-med[data-on="1"] b { background: var(--care); color: #2A1C04; }
+
+  .nt-opt { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .nt-pick { flex: 1; min-width: 0; text-align: left; padding: 10px; background: var(--ink); border: 1px solid var(--line);
+             border-radius: 8px; font-size: 14px; font-weight: 500; }
+  .nt-pick em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .nt-pick .nt-kc { float: right; margin-left: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .nt-opt[data-on="1"] .nt-pick { border-color: var(--go); }
+  .nt-opt[data-on="1"] .nt-pick .nt-kc { color: var(--go); }
+  .nt-qty { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
+  .nt-qty button { width: 34px; height: 40px; border-radius: 8px; background: var(--ink-3); font-size: 18px; font-weight: 600; }
+  .nt-qty span { min-width: 30px; text-align: center; font-family: var(--display); font-size: 17px; font-weight: 600; }
+  .nt-best { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+             color: var(--go); margin-left: 6px; vertical-align: 2px; }
+
+  .nt-other { margin-top: 4px; font-size: 12px; color: var(--go); font-weight: 600; letter-spacing: .03em; padding: 7px 0; }
+  .nt-form { display: none; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 9px; }
+  .nt-form[data-open="1"] { display: block; }
+  .nt-fields { display: flex; gap: 6px; }
+  .nt-in { min-width: 0; background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 11px 9px;
+           color: var(--paper); font-size: 16px; -moz-appearance: textfield; }
+  .nt-in::-webkit-outer-spin-button, .nt-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .nt-in::placeholder { color: #4E5665; }
+  .nt-in.name { flex: 1; }
+  .nt-in.num { flex: 0 0 72px; text-align: center; }
+  .nt-add { margin-top: 7px; width: 100%; padding: 11px; border-radius: 8px; background: var(--go); color: #06231F; font-weight: 700; font-size: 14px; }
+  .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .nt-chip { padding: 6px 9px; border-radius: 14px; background: var(--ink-3); font-size: 12px; }
+  .nt-hint { font-size: 11.5px; color: var(--muted); margin: 7px 0 0; }
+
+  /* checks */
+  .nt-checks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nt-check { flex: 1; min-width: 96px; padding: 10px 8px; border-radius: 8px; background: var(--ink); border: 1px solid var(--line);
+              font-size: 13px; font-weight: 600; color: var(--muted); }
+  .nt-check[data-on="1"] { border-color: var(--go); color: var(--go); }
+  .nt-water { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .nt-water .nt-qty span { color: var(--paper); }
+  .nt-glasses { flex: 1; display: flex; gap: 4px; }
+  .nt-glasses i { flex: 1; height: 8px; border-radius: 3px; background: var(--ink-3); }
+  .nt-glasses i[data-on="1"] { background: var(--go); }
+
+  .nt-sec { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
+
+  /* week */
+  .nt-week { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .nt-week td, .nt-week th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  .nt-week th { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .nt-week td:first-child, .nt-week th:first-child { text-align: left; }
+  .nt-week tr[data-sel="1"] td { color: var(--go); }
+  .nt-week tfoot td { border-bottom: none; font-weight: 700; }
+  .nt-week .dim { color: var(--muted); }
+
+  .nt-foot { padding: 20px 16px 10px; }
+  .nt-foot p { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 12px; }
+  .nt-foot a { color: var(--go); }
+  .nt-links { display: flex; gap: 14px; flex-wrap: wrap; }
+  .nt-link { font-size: 12px; color: var(--muted); text-decoration: underline; padding: 6px 0; }
+</style>
+</head>
+<body>
+
+<div class="nt">
+  <div class="nt-top">
+    <div class="nt-title">
+      <a href="./">Food log</a>
+      <div class="nt-weeknav">
+        <button id="ntPrev" aria-label="Previous week">‹</button>
+        <span id="ntRange"></span>
+        <button id="ntNext" aria-label="Next week">›</button>
+      </div>
+    </div>
+    <div class="nt-days" role="tablist" id="ntDays"></div>
+    <div class="nt-sum">
+      <div class="nt-sumrow"><span class="nt-sumlab">Calories</span><span class="nt-sumval" id="ntKcal"></span></div>
+      <div class="nt-bar" id="ntKcalBar"><i></i></div>
+      <div class="nt-sumrow"><span class="nt-sumlab">Protein</span><span class="nt-sumval" id="ntProt"></span></div>
+      <div class="nt-bar" id="ntProtBar" data-kind="p"><i></i></div>
+    </div>
+  </div>
+
+  <div class="nt-status" id="ntStatus">Loading…</div>
+  <div class="nt-list" id="ntList"></div>
+
+  <div class="nt-foot">
+    <p>Calories and protein are estimates for typical portions. Use ½ or 1½ for smaller or bigger servings, and "Something else" for anything not listed. Over a week the average is what matters, not any single day.</p>
+    <p>Metformin: one with each main meal, always with food. Confirm the split with your pharmacist. Not medical advice.</p>
+    <div class="nt-links">
+      <a class="nt-link" href="workout-tracker.html">Session log</a>
+      <a class="nt-link" href="program.html">Programme</a>
+      <button class="nt-link" id="ntExport">Export backup</button>
+      <button class="nt-link" id="ntImport">Import backup</button>
+      <input type="file" id="ntFile" accept="application/json" hidden>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'nutrition-log-v1';
+
+  // Generated from nutrition.py — edit the plan there, not here.
+  const NUTRITION = {
+ "foods": {
+  "kefir-bowl": {
+   "n": "Kefir bowl",
+   "d": "~400ml homemade kefir + 30g whey + creatine",
+   "k": 360,
+   "p": 37
+  },
+  "kefir-bowl-berries": {
+   "n": "Kefir bowl + berries & seeds",
+   "d": "as usual + 80g berries, 1 tbsp seeds",
+   "k": 490,
+   "p": 41
+  },
+  "kefir-bowl-big": {
+   "n": "Kefir bowl, large",
+   "d": "~550ml kefir + 30g whey + creatine",
+   "k": 450,
+   "p": 42
+  },
+  "lunch-salmon": {
+   "n": "Salmon & veg",
+   "d": "work portion, light carbs",
+   "k": 480,
+   "p": 38
+  },
+  "lunch-chicken": {
+   "n": "Chicken & veg",
+   "d": "work portion, light carbs",
+   "k": 450,
+   "p": 45
+  },
+  "lunch-sushi": {
+   "n": "Sushi",
+   "d": "~10 pieces",
+   "k": 520,
+   "p": 24
+  },
+  "lunch-jerk-wrap": {
+   "n": "Jerk chicken wrap",
+   "d": "one wrap",
+   "k": 580,
+   "p": 36
+  },
+  "lunch-shawarma": {
+   "n": "Chicken shawarma",
+   "d": "plate or wrap",
+   "k": 650,
+   "p": 42
+  },
+  "eggs-on-toast": {
+   "n": "Eggs on toast",
+   "d": "3 eggs, 2 slices wholemeal",
+   "k": 450,
+   "p": 27
+  },
+  "cheese-toastie": {
+   "n": "Cheese toastie",
+   "d": "2 slices, 40g cheddar",
+   "k": 380,
+   "p": 17
+  },
+  "ham-cheese-toastie": {
+   "n": "Ham & cheese toastie",
+   "d": "2 slices, 30g cheddar, 2 ham slices",
+   "k": 420,
+   "p": 26
+  },
+  "chicken-wrap-home": {
+   "n": "Chicken & salad wrap",
+   "d": "ready-cooked chicken, wrap, salad",
+   "k": 450,
+   "p": 38
+  },
+  "leftovers": {
+   "n": "Leftovers",
+   "d": "half a normal dinner",
+   "k": 350,
+   "p": 25
+  },
+  "skyr-fruit": {
+   "n": "Skyr / Greek yoghurt + fruit",
+   "d": "150g + a handful of berries",
+   "k": 190,
+   "p": 17
+  },
+  "boiled-eggs": {
+   "n": "2 boiled eggs",
+   "d": "batch-boil on Sunday",
+   "k": 150,
+   "p": 13
+  },
+  "cheese-apple": {
+   "n": "Cheese & apple",
+   "d": "30g cheddar + 1 apple",
+   "k": 200,
+   "p": 8
+  },
+  "cottage-cheese": {
+   "n": "Cottage cheese",
+   "d": "200g pot",
+   "k": 200,
+   "p": 24
+  },
+  "banana-yoghurt": {
+   "n": "Banana + yoghurt",
+   "d": "1 banana, 150g Greek yoghurt",
+   "k": 260,
+   "p": 16
+  },
+  "cereal-milk": {
+   "n": "Cereal with milk",
+   "d": "2 Weetabix / 45g Shreddies, 200ml semi-skimmed",
+   "k": 270,
+   "p": 13
+  },
+  "toast-pb": {
+   "n": "Toast & peanut butter",
+   "d": "2 slices, 1 tbsp PB",
+   "k": 300,
+   "p": 12
+  },
+  "banana": {
+   "n": "Banana",
+   "d": "1 medium",
+   "k": 100,
+   "p": 1
+  },
+  "fruit-yoghurt": {
+   "n": "Fruit + yoghurt",
+   "d": "piece of fruit, 150g yoghurt",
+   "k": 200,
+   "p": 14
+  },
+  "salmon-potatoes": {
+   "n": "Salmon, new potatoes & veg",
+   "d": "air fryer ~12 min, microwave veg",
+   "k": 620,
+   "p": 40
+  },
+  "chicken-rice": {
+   "n": "Chicken, rice pouch & salad",
+   "d": "ready-cooked chicken, 250g pouch",
+   "k": 640,
+   "p": 48
+  },
+  "chicken-stirfry": {
+   "n": "Chicken stir-fry & noodles",
+   "d": "pre-cut veg, straight-to-wok noodles",
+   "k": 650,
+   "p": 44
+  },
+  "omelette-toast": {
+   "n": "Cheese omelette & toast",
+   "d": "3 eggs, 30g cheese, 2 slices",
+   "k": 550,
+   "p": 33
+  },
+  "scrambled-toast": {
+   "n": "Scrambled eggs on toast",
+   "d": "3 eggs, 2 slices",
+   "k": 500,
+   "p": 28
+  },
+  "toastie-fruit": {
+   "n": "Ham & cheese toastie + fruit",
+   "d": "toastie + apple",
+   "k": 500,
+   "p": 27
+  },
+  "chicken-salad-toast": {
+   "n": "Chicken salad + 1 toast",
+   "d": "ready-cooked chicken, bagged salad",
+   "k": 450,
+   "p": 45
+  },
+  "omelette-salad": {
+   "n": "Omelette & salad",
+   "d": "3 eggs, 30g cheese, salad",
+   "k": 400,
+   "p": 30
+  },
+  "salmon-veg": {
+   "n": "Salmon & veg, no carbs",
+   "d": "fillet + microwave veg",
+   "k": 420,
+   "p": 36
+  },
+  "shake-milk": {
+   "n": "Protein shake in milk",
+   "d": "30g whey, 300ml semi-skimmed",
+   "k": 250,
+   "p": 34
+  },
+  "skyr-plain": {
+   "n": "Skyr / Greek yoghurt",
+   "d": "200g",
+   "k": 140,
+   "p": 21
+  },
+  "kefir-glass": {
+   "n": "Glass of kefir",
+   "d": "250ml",
+   "k": 150,
+   "p": 9
+  },
+  "flat-white": {
+   "n": "Flat white",
+   "d": "whole milk",
+   "k": 110,
+   "p": 6
+  },
+  "latte": {
+   "n": "Latte / cappuccino",
+   "d": "whole milk, regular",
+   "k": 170,
+   "p": 9
+  },
+  "macchiato": {
+   "n": "Espresso macchiato",
+   "d": "dash of milk",
+   "k": 15,
+   "p": 1
+  },
+  "fruit": {
+   "n": "Piece of fruit",
+   "d": "apple, pear, orange…",
+   "k": 80,
+   "p": 1
+  },
+  "nuts": {
+   "n": "Handful of nuts",
+   "d": "~30g",
+   "k": 180,
+   "p": 6
+  },
+  "biscuit": {
+   "n": "Biscuit",
+   "d": "one",
+   "k": 80,
+   "p": 1
+  },
+  "crisps": {
+   "n": "Crisps",
+   "d": "standard bag",
+   "k": 140,
+   "p": 2
+  },
+  "chocolate": {
+   "n": "Chocolate bar",
+   "d": "standard bar",
+   "k": 230,
+   "p": 3
+  },
+  "beer": {
+   "n": "Beer",
+   "d": "pint",
+   "k": 210,
+   "p": 2
+  },
+  "wine": {
+   "n": "Wine",
+   "d": "175ml glass",
+   "k": 160,
+   "p": 0
+  }
+ },
+ "types": {
+  "gym_eve": {
+   "label": "Gym 18:30",
+   "short": "Gym",
+   "kcal": 2300,
+   "protein": 150,
+   "note": "Evening session. Carb snack before, carbs at dinner after.",
+   "slots": [
+    {
+     "id": "breakfast",
+     "time": "Morning",
+     "title": "Breakfast",
+     "why": "Creatine in the bowl every day. Metformin with it. Add the berries and seeds if you're hungry before lunch.",
+     "foods": [
+      "kefir-bowl",
+      "kefir-bowl-berries",
+      "kefir-bowl-big"
+     ],
+     "met": true
+    },
+    {
+     "id": "lunch",
+     "time": "12:00",
+     "title": "Work lunch",
+     "why": "Whatever's on. It's light on carbs, so carbs come at breakfast, around training and at dinner. Metformin with it.",
+     "foods": [
+      "lunch-salmon",
+      "lunch-chicken",
+      "lunch-sushi",
+      "lunch-jerk-wrap",
+      "lunch-shawarma"
+     ],
+     "met": true
+    },
+    {
+     "id": "snack",
+     "time": "~16:30",
+     "title": "Pre-gym snack",
+     "why": "Carbs to fuel the 18:30 session; lunch to the end of training is 8 hours otherwise. Feel shaky at the end of a session? Have this later.",
+     "foods": [
+      "cereal-milk",
+      "banana-yoghurt",
+      "toast-pb",
+      "cheese-toastie"
+     ]
+    },
+    {
+     "id": "dinner",
+     "time": "~20:15",
+     "title": "Post-gym dinner",
+     "why": "Your carbs go here. The one meal not to skip: overnight is when muscle and the knee rebuild. Can't face a meal? Shake in milk + fruit. Metformin with it.",
+     "foods": [
+      "salmon-potatoes",
+      "chicken-rice",
+      "chicken-stirfry",
+      "omelette-toast",
+      "scrambled-toast",
+      "toastie-fruit",
+      "shake-milk"
+     ],
+     "met": true
+    },
+    {
+     "id": "extras",
+     "time": "Any time",
+     "title": "Extras",
+     "why": "Coffees, drinks and treats. Black coffee and tea are free.",
+     "foods": [
+      "flat-white",
+      "latte",
+      "macchiato",
+      "fruit",
+      "nuts",
+      "biscuit",
+      "crisps",
+      "chocolate",
+      "beer",
+      "wine",
+      "banana",
+      "kefir-glass"
+     ]
+    }
+   ]
+  },
+  "gym_lunch": {
+   "label": "Gym 13:00",
+   "short": "Gym",
+   "kcal": 2250,
+   "protein": 150,
+   "note": "Lunchtime session. Small snack before, work lunch after.",
+   "slots": [
+    {
+     "id": "breakfast",
+     "time": "Morning",
+     "title": "Breakfast",
+     "why": "Creatine in the bowl every day. Metformin with it. Add the berries and seeds if you're hungry before lunch.",
+     "foods": [
+      "kefir-bowl",
+      "kefir-bowl-berries",
+      "kefir-bowl-big"
+     ],
+     "met": true
+    },
+    {
+     "id": "early",
+     "time": "~11:30",
+     "title": "Pre-gym snack",
+     "why": "Small, so it's settled by 13:00.",
+     "foods": [
+      "fruit-yoghurt",
+      "banana",
+      "boiled-eggs"
+     ]
+    },
+    {
+     "id": "lunch",
+     "time": "~14:15",
+     "title": "Work lunch (post-gym)",
+     "why": "Your post-workout meal. Metformin with it.",
+     "foods": [
+      "lunch-salmon",
+      "lunch-chicken",
+      "lunch-sushi",
+      "lunch-jerk-wrap",
+      "lunch-shawarma"
+     ],
+     "met": true
+    },
+    {
+     "id": "snack",
+     "time": "~16:00",
+     "title": "Protein snack",
+     "why": "Keeps the gap to dinner manageable and adds ~15g protein.",
+     "foods": [
+      "skyr-fruit",
+      "boiled-eggs",
+      "cottage-cheese",
+      "cheese-apple"
+     ]
+    },
+    {
+     "id": "dinner",
+     "time": "~19:30",
+     "title": "Dinner",
+     "why": "Moderate carbs. Metformin with it.",
+     "foods": [
+      "omelette-toast",
+      "scrambled-toast",
+      "chicken-salad-toast",
+      "salmon-potatoes",
+      "chicken-rice",
+      "omelette-salad"
+     ],
+     "met": true
+    },
+    {
+     "id": "extras",
+     "time": "Any time",
+     "title": "Extras",
+     "why": "Coffees, drinks and treats. Black coffee and tea are free.",
+     "foods": [
+      "flat-white",
+      "latte",
+      "macchiato",
+      "fruit",
+      "nuts",
+      "biscuit",
+      "crisps",
+      "chocolate",
+      "beer",
+      "wine",
+      "banana",
+      "kefir-glass"
+     ]
+    }
+   ]
+  },
+  "bball": {
+   "label": "Basketball 20:30",
+   "short": "B-ball",
+   "kcal": 2400,
+   "protein": 150,
+   "note": "Basketball 20:30–22:00. Main meal early, light protein after. Caffeine before 14:00 to protect sleep.",
+   "slots": [
+    {
+     "id": "breakfast",
+     "time": "Morning",
+     "title": "Breakfast",
+     "why": "Creatine in the bowl every day. Metformin with it. Add the berries and seeds if you're hungry before lunch.",
+     "foods": [
+      "kefir-bowl",
+      "kefir-bowl-berries",
+      "kefir-bowl-big"
+     ],
+     "met": true
+    },
+    {
+     "id": "lunch",
+     "time": "12:00",
+     "title": "Work lunch",
+     "why": "Whatever's on. It's light on carbs, so carbs come at breakfast, around training and at dinner. Metformin with it.",
+     "foods": [
+      "lunch-salmon",
+      "lunch-chicken",
+      "lunch-sushi",
+      "lunch-jerk-wrap",
+      "lunch-shawarma"
+     ],
+     "met": true
+    },
+    {
+     "id": "snack",
+     "time": "~16:00",
+     "title": "Protein snack",
+     "why": "Keeps the gap to dinner manageable and adds ~15g protein.",
+     "foods": [
+      "skyr-fruit",
+      "boiled-eggs",
+      "cottage-cheese",
+      "cheese-apple"
+     ]
+    },
+    {
+     "id": "dinner",
+     "time": "~18:00",
+     "title": "Pre-game dinner",
+     "why": "Main meal and fuel for basketball, about 2 hours before tip-off. Decent carbs, moderate fat and fibre so it doesn't sit heavy. Metformin with it.",
+     "foods": [
+      "chicken-rice",
+      "salmon-potatoes",
+      "chicken-stirfry",
+      "scrambled-toast"
+     ],
+     "met": true
+    },
+    {
+     "id": "post",
+     "time": "~22:15",
+     "title": "After basketball",
+     "why": "Light and protein-led so it doesn't disturb sleep. Don't skip it: late hard cardio can lower glucose overnight.",
+     "foods": [
+      "skyr-plain",
+      "shake-milk",
+      "cottage-cheese",
+      "kefir-glass"
+     ]
+    },
+    {
+     "id": "extras",
+     "time": "Any time",
+     "title": "Extras",
+     "why": "Coffees, drinks and treats. Black coffee and tea are free.",
+     "foods": [
+      "flat-white",
+      "latte",
+      "macchiato",
+      "fruit",
+      "nuts",
+      "biscuit",
+      "crisps",
+      "chocolate",
+      "beer",
+      "wine",
+      "banana",
+      "kefir-glass"
+     ]
+    }
+   ]
+  },
+  "rest_work": {
+   "label": "Rest",
+   "short": "Rest",
+   "kcal": 2150,
+   "protein": 150,
+   "note": "No session: protein stays the same, carbs come down.",
+   "slots": [
+    {
+     "id": "breakfast",
+     "time": "Morning",
+     "title": "Breakfast",
+     "why": "Creatine in the bowl every day. Metformin with it. Add the berries and seeds if you're hungry before lunch.",
+     "foods": [
+      "kefir-bowl",
+      "kefir-bowl-berries",
+      "kefir-bowl-big"
+     ],
+     "met": true
+    },
+    {
+     "id": "lunch",
+     "time": "12:00",
+     "title": "Work lunch",
+     "why": "Whatever's on. It's light on carbs, so carbs come at breakfast, around training and at dinner. Metformin with it.",
+     "foods": [
+      "lunch-salmon",
+      "lunch-chicken",
+      "lunch-sushi",
+      "lunch-jerk-wrap",
+      "lunch-shawarma"
+     ],
+     "met": true
+    },
+    {
+     "id": "snack",
+     "time": "~16:00",
+     "title": "Protein snack",
+     "why": "Keeps the gap to dinner manageable and adds ~15g protein.",
+     "foods": [
+      "skyr-fruit",
+      "boiled-eggs",
+      "cottage-cheese",
+      "cheese-apple"
+     ]
+    },
+    {
+     "id": "dinner",
+     "time": "~19:30",
+     "title": "Dinner",
+     "why": "Protein and veg first, light on carbs: no session today. Metformin with it.",
+     "foods": [
+      "chicken-salad-toast",
+      "omelette-salad",
+      "salmon-veg",
+      "scrambled-toast",
+      "toastie-fruit",
+      "salmon-potatoes",
+      "chicken-rice",
+      "chicken-stirfry"
+     ],
+     "met": true
+    },
+    {
+     "id": "extras",
+     "time": "Any time",
+     "title": "Extras",
+     "why": "Coffees, drinks and treats. Black coffee and tea are free.",
+     "foods": [
+      "flat-white",
+      "latte",
+      "macchiato",
+      "fruit",
+      "nuts",
+      "biscuit",
+      "crisps",
+      "chocolate",
+      "beer",
+      "wine",
+      "banana",
+      "kefir-glass"
+     ]
+    }
+   ]
+  },
+  "rest_home": {
+   "label": "Rest",
+   "short": "Rest",
+   "kcal": 2150,
+   "protein": 150,
+   "note": "Weekend rest day. Protein-led lunch, light-carb dinner.",
+   "slots": [
+    {
+     "id": "breakfast",
+     "time": "Morning",
+     "title": "Breakfast",
+     "why": "Creatine in the bowl every day. Metformin with it. Add the berries and seeds if you're hungry before lunch.",
+     "foods": [
+      "kefir-bowl",
+      "kefir-bowl-berries",
+      "kefir-bowl-big"
+     ],
+     "met": true
+    },
+    {
+     "id": "lunch",
+     "time": "~12:30",
+     "title": "Lunch",
+     "why": "Protein-led and quick. Metformin with it.",
+     "foods": [
+      "eggs-on-toast",
+      "ham-cheese-toastie",
+      "chicken-wrap-home",
+      "cheese-toastie",
+      "leftovers"
+     ],
+     "met": true
+    },
+    {
+     "id": "snack",
+     "time": "~16:00",
+     "title": "Protein snack",
+     "why": "Keeps the gap to dinner manageable and adds ~15g protein.",
+     "foods": [
+      "skyr-fruit",
+      "boiled-eggs",
+      "cottage-cheese",
+      "cheese-apple"
+     ]
+    },
+    {
+     "id": "dinner",
+     "time": "~19:30",
+     "title": "Dinner",
+     "why": "Protein and veg first, light on carbs: no session today. Metformin with it.",
+     "foods": [
+      "chicken-salad-toast",
+      "omelette-salad",
+      "salmon-veg",
+      "scrambled-toast",
+      "toastie-fruit",
+      "salmon-potatoes",
+      "chicken-rice",
+      "chicken-stirfry"
+     ],
+     "met": true
+    },
+    {
+     "id": "extras",
+     "time": "Any time",
+     "title": "Extras",
+     "why": "Coffees, drinks and treats. Black coffee and tea are free.",
+     "foods": [
+      "flat-white",
+      "latte",
+      "macchiato",
+      "fruit",
+      "nuts",
+      "biscuit",
+      "crisps",
+      "chocolate",
+      "beer",
+      "wine",
+      "banana",
+      "kefir-glass"
+     ]
+    }
+   ]
+  }
+ },
+ "week": {
+  "mon": "gym_eve",
+  "tue": "rest_work",
+  "wed": "gym_lunch",
+  "thu": "gym_eve",
+  "fri": "bball",
+  "sat": "rest_home",
+  "sun": "rest_home"
+ },
+ "skip": {
+  "gym_eve": "rest_work",
+  "gym_lunch": "rest_work",
+  "bball": "rest_work"
+ }
+};
+  // End generated.
+
+  const { foods: FOODS, types: TYPES, week: WEEK, skip: SKIP } = NUTRITION;
+  const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const WATER_GOAL = 6; // 500 ml glasses
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ------------------------------------------------------------ dates (local time, never UTC)
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const mondayOf = d => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7));
+  const todayIso = () => iso(new Date());
+  const weekdayKey = s => WEEKDAYS[(fromIso(s).getDay() + 6) % 7];
+  const fmtShort = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+  // ------------------------------------------------------------ state
+  // { v: 1, days: { 'YYYY-MM-DD': { items: [{ s, f?, n?, k?, p?, q }], skip, met: {slot: true}, cre, vit, water } }, recent: [{ n, k, p }] }
+  let state = { v: 1, days: {}, recent: [] };
+  let weekStart = mondayOf(new Date());
+  let active = todayIso();
+  let open = null;        // expanded slot id
+  let formOpen = null;    // slot id with "something else" form open
+
+  const day = (d = active) => state.days[d] || (state.days[d] = { items: [], met: {} });
+  const peek = d => state.days[d];
+  const typeOf = d => {
+    const base = WEEK[weekdayKey(d)];
+    return (peek(d) && peek(d).skip && SKIP[base]) || base;
+  };
+  const itemKcal = it => (it.f ? FOODS[it.f].k : it.k) * it.q;
+  const itemProt = it => (it.f ? FOODS[it.f].p : it.p) * it.q;
+  const itemName = it => (it.f ? FOODS[it.f].n : it.n);
+  const totals = d => {
+    const items = (peek(d) && peek(d).items) || [];
+    return { k: Math.round(items.reduce((a, it) => a + itemKcal(it), 0)),
+             p: Math.round(items.reduce((a, it) => a + itemProt(it), 0)), n: items.length };
+  };
+
+  // storage: Claude artifact runtime, else localStorage, else memory (same as the session log)
+  const STORE = (function () {
+    if (typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function') {
+      return { mode: 'artifact',
+        get: async k => { const r = await window.storage.get(k); return (r && r.value) || null; },
+        set: async (k, v) => { await window.storage.set(k, v); } };
+    }
+    try {
+      window.localStorage.setItem('__probe__', '1');
+      window.localStorage.removeItem('__probe__');
+      const ls = window.localStorage;
+      return { mode: 'local', get: async k => ls.getItem(k), set: async (k, v) => ls.setItem(k, v) };
+    } catch (e) {
+      const mem = {};
+      return { mode: 'memory', get: async k => mem[k] || null, set: async (k, v) => { mem[k] = v; } };
+    }
+  })();
+
+  function status(msg) { $('ntStatus').textContent = msg || ''; }
+
+  async function load() {
+    try {
+      const raw = await STORE.get(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.v === 1 && s.days) state = { v: 1, days: s.days, recent: s.recent || [] };
+      }
+    } catch (e) { status('Could not read saved log — starting fresh.'); }
+    if (STORE.mode === 'memory') status('This browser is blocking storage — entries will clear when you close the tab.');
+    else status('');
+  }
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      // drop empty days so the log stays small
+      for (const [d, v] of Object.entries(state.days)) {
+        if (!v.items.length && !v.skip && !v.cre && !v.vit && !v.water && !Object.values(v.met || {}).some(Boolean)) delete state.days[d];
+      }
+      try { await STORE.set(KEY, JSON.stringify(state)); }
+      catch (e) { status('Saving failed — storage may be full or blocked.'); }
+    }, 250);
+  }
+
+  // ------------------------------------------------------------ mutations
+  function findItem(slot, food) { return day().items.find(it => it.s === slot && it.f === food); }
+
+  function toggleFood(slot, food) {
+    const d = day(), it = findItem(slot, food);
+    if (it) d.items.splice(d.items.indexOf(it), 1);
+    else d.items.push({ s: slot, f: food, q: 1 });
+    save(); render();
+  }
+
+  function stepQty(idx, delta) {
+    const d = day(), it = d.items[idx];
+    if (!it) return;
+    it.q = Math.round((it.q + delta) * 2) / 2;
+    if (it.q <= 0) d.items.splice(idx, 1);
+    else if (it.q > 4) it.q = 4;
+    save(); render();
+  }
+
+  function addCustom(slot, n, k, p) {
+    n = n.trim(); k = Number(k); p = Number(p) || 0;
+    if (!n || !(k >= 0) || k > 5000 || p < 0 || p > 300) { status('Give it a name and a calorie estimate.'); return false; }
+    day().items.push({ s: slot, n, k: Math.round(k), p: Math.round(p), q: 1 });
+    state.recent = [{ n, k: Math.round(k), p: Math.round(p) },
+                    ...state.recent.filter(r => r.n.toLowerCase() !== n.toLowerCase())].slice(0, 12);
+    status('');
+    save(); return true;
+  }
+
+  // ------------------------------------------------------------ render
+  const qtyLabel = q => (q === 0.5 ? '½' : Number.isInteger(q) ? String(q) : `${Math.floor(q)}½`);
+
+  function renderDays() {
+    const today = todayIso();
+    $('ntRange').textContent = `${fmtShort(weekStart)} – ${fmtShort(addDays(weekStart, 6))}`;
+    $('ntNext').disabled = iso(addDays(weekStart, 7)) > today;
+    $('ntDays').innerHTML = WEEKDAYS.map((w, i) => {
+      const d = iso(addDays(weekStart, i)), t = totals(d);
+      const sub = t.n ? String(t.k) : TYPES[typeOf(d)].short;
+      return `<button class="nt-day" role="tab" data-d="${d}" aria-selected="${d === active}"
+        data-today="${d === today ? 1 : 0}" data-future="${d > today ? 1 : 0}">${w}<small>${esc(sub)}</small></button>`;
+    }).join('');
+  }
+
+  function renderSummary() {
+    const t = totals(active), T = TYPES[typeOf(active)];
+    const left = T.kcal - t.k;
+    $('ntKcal').innerHTML = `${t.k} <span>/ ${T.kcal} · ${left >= 0 ? `${left} left` : `${-left} over`}</span>`;
+    $('ntProt').innerHTML = `${t.p}g <span>/ ${T.protein}g${t.p >= T.protein ? ' · target hit' : ` · ${T.protein - t.p}g to go`}</span>`;
+    const kb = $('ntKcalBar'); kb.firstElementChild.style.width = Math.min(100, t.k / T.kcal * 100) + '%';
+    kb.dataset.over = t.k > T.kcal * 1.05 ? 1 : 0;
+    $('ntProtBar').firstElementChild.style.width = Math.min(100, t.p / T.protein * 100) + '%';
+  }
+
+  function slotCard(slot, d) {
+    const items = d.items.map((it, i) => ({ it, i })).filter(x => x.it.s === slot.id);
+    const done = items.length > 0;
+    const kc = Math.round(items.reduce((a, x) => a + itemKcal(x.it), 0));
+    const logged = done
+      ? `${items.map(x => esc(itemName(x.it)) + (x.it.q !== 1 ? ` ×${qtyLabel(x.it.q)}` : '')).join(', ')} · ${kc} kcal`
+      : 'Nothing logged';
+    const exp = open === slot.id;
+
+    const listed = slot.foods.map((fid, n) => {
+      const f = FOODS[fid], hit = items.find(x => x.it.f === fid);
+      return `<div class="nt-opt" data-on="${hit ? 1 : 0}">
+        <button class="nt-pick" data-act="pick" data-slot="${slot.id}" data-food="${fid}">
+          <span class="nt-kc">${Math.round(f.k * (hit ? hit.it.q : 1))} kcal · ${Math.round(f.p * (hit ? hit.it.q : 1))}g</span>
+          ${esc(f.n)}${n === 0 && slot.id !== 'extras' ? '<span class="nt-best">Plan</span>' : ''}<em>${esc(f.d)}</em>
+        </button>
+        ${hit ? qtyCtl(hit.i, hit.it.q) : ''}
+      </div>`;
+    }).join('');
+
+    // anything logged here that isn't one of this slot's options (custom, or kept after a skip toggle)
+    const others = items.filter(x => !x.it.f || !slot.foods.includes(x.it.f)).map(x => `<div class="nt-opt" data-on="1">
+        <div class="nt-pick"><span class="nt-kc">${Math.round(itemKcal(x.it))} kcal · ${Math.round(itemProt(x.it))}g</span>
+          ${esc(itemName(x.it))}<em>${x.it.f ? esc(FOODS[x.it.f].d) : 'your entry'}</em></div>
+        ${qtyCtl(x.i, x.it.q)}
+      </div>`).join('');
+
+    const med = slot.met ? `<button class="nt-med" data-act="met" data-slot="${slot.id}" data-on="${d.met && d.met[slot.id] ? 1 : 0}">
+        <b>${d.met && d.met[slot.id] ? '✓' : ''}</b>Metformin taken with this meal</button>` : '';
+
+    const recent = state.recent.length
+      ? `<div class="nt-chips">${state.recent.map((r, i) => `<button class="nt-chip" data-act="recent" data-slot="${slot.id}" data-i="${i}">${esc(r.n)} · ${r.k}</button>`).join('')}</div>`
+      : '';
+    const form = `<div class="nt-form" data-open="${formOpen === slot.id ? 1 : 0}">
+        <div class="nt-fields">
+          <input class="nt-in name" id="cfN-${slot.id}" placeholder="What" autocomplete="off">
+          <input class="nt-in num" id="cfK-${slot.id}" type="number" inputmode="numeric" placeholder="kcal">
+          <input class="nt-in num" id="cfP-${slot.id}" type="number" inputmode="numeric" placeholder="prot g">
+        </div>
+        <button class="nt-add" data-act="add" data-slot="${slot.id}">Add</button>
+        ${recent}
+        <p class="nt-hint">Not sure of the numbers? A rough guess is fine. A sandwich is ~400, a pastry ~350, a takeaway main ~900.</p>
+      </div>`;
+
+    return `<div class="nt-card" id="slot-${slot.id}" data-done="${done ? 1 : 0}" aria-expanded="${exp}">
+      <button class="nt-head" data-act="toggle" data-slot="${slot.id}">
+        <span class="nt-time">${esc(slot.time)}</span>
+        <span class="nt-headtext"><div class="nt-name">${esc(slot.title)}</div><div class="nt-logged">${logged}</div></span>
+        <span class="nt-chev">▶</span>
+      </button>
+      <div class="nt-body">
+        <p class="nt-why">${esc(slot.why)}</p>
+        ${med}${others}${listed}
+        ${slot.id.startsWith('__') ? '' : `<button class="nt-other" data-act="form" data-slot="${slot.id}">${formOpen === slot.id ? '− Close' : '+ Something else'}</button>
+        ${form}`}
+      </div>
+    </div>`;
+  }
+
+  const qtyCtl = (i, q) => `<div class="nt-qty">
+      <button data-act="qty" data-i="${i}" data-delta="-0.5" aria-label="Less">−</button>
+      <span>${qtyLabel(q)}</span>
+      <button data-act="qty" data-i="${i}" data-delta="0.5" aria-label="More">+</button></div>`;
+
+  function checksCard(d) {
+    const w = d.water || 0;
+    return `<div class="nt-daycard">
+      <p class="nt-sec">Daily</p>
+      <div class="nt-checks">
+        <button class="nt-check" data-act="check" data-k="cre" data-on="${d.cre ? 1 : 0}">${d.cre ? '✓ ' : ''}Creatine</button>
+        <button class="nt-check" data-act="check" data-k="vit" data-on="${d.vit ? 1 : 0}">${d.vit ? '✓ ' : ''}Vitamins</button>
+      </div>
+      <div class="nt-water">Water
+        <div class="nt-glasses">${Array.from({ length: Math.max(WATER_GOAL, w) }, (_, i) => `<i data-on="${i < w ? 1 : 0}"></i>`).join('')}</div>
+        <div class="nt-qty">
+          <button data-act="water" data-delta="-1" aria-label="One less glass">−</button>
+          <span>${w}</span>
+          <button data-act="water" data-delta="1" aria-label="One more glass">+</button>
+        </div>
+      </div>
+      <p class="nt-hint">Glasses of ~500ml. Aim for ${WATER_GOAL}, more on training days.</p>
+    </div>`;
+  }
+
+  function weekCard() {
+    let sk = 0, sp = 0, n = 0, tk = 0;
+    const rows = WEEKDAYS.map((w, i) => {
+      const d = iso(addDays(weekStart, i)), t = totals(d), T = TYPES[typeOf(d)];
+      if (t.n) { sk += t.k; sp += t.p; tk += T.kcal; n++; }
+      return `<tr data-sel="${d === active ? 1 : 0}"><td>${w[0].toUpperCase() + w.slice(1)} <span class="dim">${esc(T.label)}</span></td>
+        <td>${t.n ? t.k : '<span class="dim">–</span>'}</td><td class="dim">${T.kcal}</td><td>${t.n ? t.p + 'g' : '<span class="dim">–</span>'}</td></tr>`;
+    }).join('');
+    const foot = n ? `<tfoot><tr><td>Average (${n} day${n > 1 ? 's' : ''} logged)</td><td>${Math.round(sk / n)}</td>
+        <td class="dim">${Math.round(tk / n)}</td><td>${Math.round(sp / n)}g</td></tr></tfoot>` : '';
+    return `<div class="nt-daycard"><p class="nt-sec">This week</p>
+      <table class="nt-week"><thead><tr><th>Day</th><th>kcal</th><th>Target</th><th>Protein</th></tr></thead>
+      <tbody>${rows}</tbody>${foot}</table></div>`;
+  }
+
+  function render() {
+    renderDays();
+    renderSummary();
+    const d = peek(active) || { items: [], met: {} };
+    const base = WEEK[weekdayKey(active)], tKey = typeOf(active), T = TYPES[tKey];
+    const canSkip = Boolean(SKIP[base]);
+    const date = fromIso(active).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+
+    const head = `<div class="nt-daycard">
+      <div class="nt-dayhead">
+        <div class="nt-dayname">${esc(date)}<span>${esc(T.label)}</span></div>
+        ${canSkip ? `<button class="nt-skip" data-act="skip" data-on="${d.skip ? 1 : 0}">${d.skip ? 'Session skipped' : 'Skipped session?'}</button>` : ''}
+      </div>
+      <p class="nt-daynote">${d.skip ? 'Session missed: no session, no extra carbs. Protein stays the same.' : esc(T.note)}</p>
+    </div>`;
+
+    // entries whose slot this day type doesn't have (e.g. after toggling "skipped") still count
+    const known = new Set(T.slots.map(s => s.id));
+    const orphans = d.items.some(it => !known.has(it.s))
+      ? slotCard({ id: '__orphans', time: 'Earlier', title: 'Also logged', why: 'Logged under a meal that isn\'t in today\'s plan any more. Still counted.', foods: [] },
+                 { ...d, items: d.items.map(it => (known.has(it.s) ? { ...it, s: '' } : { ...it, s: '__orphans' })) })
+      : '';
+
+    $('ntList').innerHTML = head + T.slots.map(s => slotCard(s, d)).join('') + orphans + checksCard(d) + weekCard();
+  }
+
+  // ------------------------------------------------------------ events
+  function wire() {
+    $('ntDays').addEventListener('click', e => {
+      const b = e.target.closest('[data-d]'); if (!b) return;
+      active = b.dataset.d; open = defaultOpen(); formOpen = null; render();
+    });
+    $('ntPrev').addEventListener('click', () => shiftWeek(-7));
+    $('ntNext').addEventListener('click', () => shiftWeek(7));
+
+    $('ntList').addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const slot = b.dataset.slot, d = day();
+      switch (b.dataset.act) {
+        case 'toggle': open = open === slot ? null : slot; formOpen = null; render(); scrollTo(slot); break;
+        case 'pick': toggleFood(slot, b.dataset.food); break;
+        case 'qty': stepQty(Number(b.dataset.i), Number(b.dataset.delta)); break;
+        case 'met': d.met = d.met || {}; d.met[slot] = !d.met[slot]; save(); render(); break;
+        case 'skip': d.skip = !d.skip; save(); render(); break;
+        case 'check': d[b.dataset.k] = !d[b.dataset.k]; save(); render(); break;
+        case 'water': d.water = Math.max(0, Math.min(12, (d.water || 0) + Number(b.dataset.delta))); save(); render(); break;
+        case 'form': formOpen = formOpen === slot ? null : slot; render(); if (formOpen) $('cfN-' + slot).focus(); break;
+        case 'add':
+          if (addCustom(slot, $('cfN-' + slot).value, $('cfK-' + slot).value, $('cfP-' + slot).value)) { formOpen = null; render(); }
+          break;
+        case 'recent': {
+          const r = state.recent[Number(b.dataset.i)];
+          if (r && addCustom(slot, r.n, r.k, r.p)) { formOpen = null; render(); }
+          break;
+        }
+      }
+    });
+    $('ntList').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.classList.contains('nt-in')) {
+        const btn = e.target.closest('.nt-form').querySelector('[data-act="add"]'); btn.click();
+      }
+    });
+
+    $('ntExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `food-log-${todayIso()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $('ntImport').addEventListener('click', () => $('ntFile').click());
+    $('ntFile').addEventListener('change', async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        const s = JSON.parse(await file.text());
+        if (!s || s.v !== 1 || typeof s.days !== 'object') throw new Error('not a food log');
+        // merge: imported days win, local-only days are kept
+        state.days = { ...state.days, ...s.days };
+        state.recent = [...(s.recent || []), ...state.recent].slice(0, 12);
+        save(); render(); status(`Imported ${Object.keys(s.days).length} days.`);
+      } catch (err) { status('That file isn\'t a food-log backup.'); }
+      e.target.value = '';
+    });
+
+    // the page may stay open past midnight: keep "today" honest when it regains focus
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDays(); });
+  }
+
+  function shiftWeek(n) {
+    weekStart = addDays(weekStart, n);
+    const today = todayIso(), end = iso(addDays(weekStart, 6));
+    active = today >= iso(weekStart) && today <= end ? today : (n < 0 ? end : iso(weekStart));
+    open = defaultOpen(); formOpen = null; render();
+  }
+
+  function scrollTo(slot) {
+    if (!open) return;
+    const el = $('slot-' + slot);
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  // open the first meal with nothing logged, which on today is usually the next one to eat
+  function defaultOpen() {
+    const d = peek(active), slots = TYPES[typeOf(active)].slots.filter(s => s.id !== 'extras');
+    const next = slots.find(s => !(d && d.items.some(it => it.s === s.id)));
+    return next ? next.id : null;
+  }
+
+  (async function init() {
+    await load();
+    wire();
+    open = defaultOpen();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
