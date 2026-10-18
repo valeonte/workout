@@ -65,6 +65,9 @@ FOODS: tuple[Food, ...] = (
     Food("kefir-bowl", "Kefir bowl", "~400ml homemade kefir + 30g whey + creatine", 360, 37),
     Food("kefir-bowl-berries", "Kefir bowl + berries & seeds", "as usual + 80g berries, 1 tbsp seeds", 490, 41),
     Food("kefir-bowl-big", "Kefir bowl, large", "~550ml kefir + 30g whey + creatine", 450, 42),
+    Food("sd-toastie", "Sourdough cheese toastie", "2 slices homemade sourdough, 40g cheddar", 440, 20),
+    Food("sd-pb", "Sourdough & peanut butter", "2 slices homemade sourdough, 1½ tbsp PB", 420, 16),
+    Food("sd-half-half", "Sourdough, half & half", "1 slice cheese toastie-style, 1 slice PB", 450, 17),
     # work lunch
     Food("lunch-salmon", "Salmon & veg", "work portion, light carbs", 480, 38),
     Food("lunch-chicken", "Chicken & veg", "work portion, light carbs", 450, 45),
@@ -122,9 +125,11 @@ EXTRAS = ("flat-white", "latte", "macchiato", "fruit", "nuts", "biscuit",
 # ---------------------------------------------------------------- slots
 
 BREAKFAST = Slot("breakfast", "Morning", "Breakfast",
-                 "Creatine in the bowl every day. Metformin with it. "
-                 "Add the berries and seeds if you're hungry before lunch.",
-                 ("kefir-bowl", "kefir-bowl-berries", "kefir-bowl-big"), met=True)
+                 "Creatine in the bowl every day. Metformin with it. Tap more than one to "
+                 "combine: kefir bowl + sourdough is a bigger breakfast (~800 kcal, ~55g protein), "
+                 "so have it on gym or basketball days, or use ½ of the sourdough on rest days.",
+                 ("kefir-bowl", "kefir-bowl-berries", "kefir-bowl-big",
+                  "sd-toastie", "sd-pb", "sd-half-half"), met=True)
 
 WORK_LUNCH = ("lunch-salmon", "lunch-chicken", "lunch-sushi", "lunch-jerk-wrap", "lunch-shawarma")
 
