@@ -31,8 +31,6 @@
     --muted:      #8B93A3;
     --go:         #00C2B2;
     --go-dim:     #0B4E4A;
-    --care:       #FFB02E;
-    --care-dim:   #4A3410;
 
     --display: 'Barlow Condensed', 'Oswald', 'Helvetica Neue', system-ui, sans-serif;
     --body: 'Inter', system-ui, -apple-system, sans-serif;
@@ -90,7 +88,6 @@
   .wt-grouphead { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
                   color: var(--muted); padding: 1px 0 0 2px; }
   .wt-grouphead b { color: var(--go); font-weight: 700; }
-  .wt-card[data-flag="care"] { border-left: 3px solid var(--care); }
   .wt-card[data-done="1"] { border-color: var(--go-dim); }
   .wt-card[data-done="1"] .wt-name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--go); }
 
@@ -112,7 +109,6 @@
   .wt-card[aria-expanded="true"] .wt-body { display: block; }
 
   .wt-note { font-size: 13px; color: var(--muted); margin: 0 0 11px; }
-  .wt-note[data-flag="care"] { color: var(--care); background: var(--care-dim); padding: 9px 10px; border-radius: 7px; }
 
   /* sets */
   .wt-prev { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; letter-spacing: .02em; }
@@ -167,6 +163,40 @@
   .wt-restbar i { display: block; height: 100%; background: var(--go); width: 100%; }
   .wt-restbtn { padding: 10px 13px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; font-weight: 600; }
 
+  /* export */
+  .wt-export {
+    margin: 14px 12px 0; padding: 14px 13px;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .wt-exhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .wt-extitle { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+  .wt-excount { font-size: 12px; color: var(--muted); }
+  .wt-exnotes {
+    width: 100%; background: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 10px; color: var(--paper); font-family: inherit; font-size: 13.5px;
+    line-height: 1.4; resize: vertical; margin-bottom: 10px;
+  }
+  .wt-exnotes::placeholder { color: #4E5665; }
+  .wt-exacts { display: flex; align-items: center; gap: 8px; }
+  .wt-copy {
+    flex: 1; padding: 11px 14px; border-radius: 8px;
+    background: var(--go); color: #06231F; font-size: 14px; font-weight: 700;
+    letter-spacing: .01em; transition: .15s;
+  }
+  .wt-copy:disabled { background: var(--ink-3); color: #5C6474; cursor: default; }
+  .wt-prevbtn {
+    padding: 11px 12px; border-radius: 8px;
+    background: var(--ink-3); border: 1px solid var(--line); color: var(--muted);
+    font-size: 12.5px; font-weight: 600;
+  }
+  .wt-expre {
+    display: none; width: 100%; margin-top: 10px;
+    background: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; color: var(--paper); font-family: inherit; font-size: 12.5px;
+    line-height: 1.5; resize: vertical;
+  }
+  .wt-expre[data-open="1"] { display: block; }
+
   /* footer */
   .wt-foot { padding: 22px 16px 10px; }
   .wt-foot p { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 12px; }
@@ -189,9 +219,22 @@
   <div class="wt-status" id="wtStatus">Loading…</div>
   <div class="wt-list" id="wtList"></div>
 
+  <div class="wt-export" id="wtExport">
+    <div class="wt-exhead">
+      <div class="wt-extitle">Log workout</div>
+      <div class="wt-excount" id="wtExCount">No sets logged yet</div>
+    </div>
+    <textarea class="wt-exnotes" id="wtNotes" rows="2" placeholder="Session notes (optional) — e.g. how it felt, energy"></textarea>
+    <div class="wt-exacts">
+      <button class="wt-copy" id="wtCopy" disabled>Copy prompt</button>
+      <button class="wt-prevbtn" id="wtPrevBtn" aria-expanded="false">Preview ▾</button>
+    </div>
+    <textarea class="wt-expre" id="wtExPre" rows="7" readonly></textarea>
+  </div>
+
   <div class="wt-foot">
-    <p>Straight sets, ordered so consecutive exercises work different areas. Same-machine pairs (e.g. 10a / 10b) are done set-for-set. Leg press stays at ~90°, leg extension top half only. Lunge depth is pain-free range. This tracker isn't medical advice.</p>
-    <p>Friday is basketball — keep it light and build gradually, per physio.</p>
+    <p>Straight sets, ordered so consecutive exercises work different areas. Same-machine pairs (e.g. 10a / 10b) are done set-for-set.</p>
+    <p>Friday is basketball.</p>
     <button class="wt-reset" id="wtReset">Clear all saved history</button>
   </div>
 
@@ -208,7 +251,8 @@
 
 <script>
 (function () {
-  const KEY = 'meniscus-routine-v3';
+  const KEY = 'workout-routine-v1';
+  const LEGACY_KEY = 'meniscus-routine-v3';
   const REST = 90;        // after a standalone exercise
   const REST_PAIR = 75;   // after the second half of a pair
   const SWITCH = 20;      // swap to the other half of a same-machine pair
@@ -243,16 +287,15 @@
           "g": "leg-press",
           "name": "Leg Press",
           "target": "3 × 10",
-          "flag": "care",
-          "note": "Both legs, heaviest set of the day. Stop at roughly 90° knee bend — set the seat so you physically cannot go deeper, do not judge it by feel mid-set.",
+          "note": "Both legs, heaviest leg set of the day.",
           "alts": [
             {
               "n": "Hack Squat",
-              "d": "Same 90° cap"
+              "d": "Machine taken"
             },
             {
               "n": "Seated / Horizontal Leg Press",
-              "d": "Different leg press machine — same 90° cap"
+              "d": "Different leg press machine"
             }
           ]
         },
@@ -261,7 +304,6 @@
           "g": "calf-press-soleus",
           "name": "Soleus Calf Press",
           "target": "3 × 15",
-          "flag": "care",
           "note": "Straight after the leg press — stay on the sled and move your feet down so only the balls of the feet are on the platform. Knees bent is what targets the soleus rather than the calf above it. Slow up, slow down.",
           "alts": [
             {
@@ -296,16 +338,15 @@
           "g": "leg-ext-both",
           "name": "Leg Extension",
           "target": "3 × 12",
-          "flag": "care",
-          "note": "Both legs. Top half of the range only, light. Open-chain — stop if anything pinches inside the joint. Thursday carries the single-leg version.",
+          "note": "Both legs. Thursday carries the single-leg version.",
           "alts": [
             {
               "n": "Single-Leg Leg Extension",
-              "d": "Progression — exposes the side-to-side gap"
+              "d": "Unilateral progression"
             },
             {
               "n": "Cable Terminal Knee Extension",
-              "d": "Strap behind the knee, straighten against the cable — more conservative"
+              "d": "Machine taken"
             }
           ]
         },
@@ -334,16 +375,15 @@
           "g": "leg-press-stagger",
           "name": "Staggered Leg Press",
           "target": "3 × 10 / side",
-          "flag": "care",
-          "note": "Both feet on the platform, one high and one low. Do a set, then swap feet so each leg gets both positions. The low foot’s knee bends more, so the 90° cap applies to that knee. Lighter than the two-leg press — start with the operated leg in the high position.",
+          "note": "Both feet on the platform, one high and one low. Do a set, then swap feet so each leg gets both positions. Lighter than the two-leg press.",
           "alts": [
             {
               "n": "Leg Press (both legs, feet level)",
-              "d": "If the stagger aggravates anything"
+              "d": "Level-stance fallback"
             },
             {
               "n": "Hack Squat",
-              "d": "Machine taken — same 90° cap"
+              "d": "Machine taken"
             }
           ]
         },
@@ -369,7 +409,7 @@
           "g": "ham-seated",
           "name": "Seated Hamstring Curl",
           "target": "3 × 12",
-          "note": "Both legs. Unrestricted — stronger hamstrings are protective for the knee.",
+          "note": "Both legs.",
           "alts": [
             {
               "n": "Lying Hamstring Curl",
@@ -402,8 +442,7 @@
           "g": "hip",
           "name": "Hip Abduction",
           "target": "3 × 15",
-          "flag": "care",
-          "note": "Legs push outward. Glute medius — the muscle that stops the knee caving inward, so directly protective. Pause briefly at the widest point. One set of abduction, one of adduction, then rest.",
+          "note": "Legs push outward. Glute medius — pause briefly at the widest point. One set of abduction, one of adduction, then rest.",
           "alts": [
             {
               "n": "Cable Hip Abduction",
@@ -420,7 +459,6 @@
           "g": "hip",
           "name": "Hip Adduction",
           "target": "3 × 15",
-          "flag": "care",
           "note": "Legs squeeze inward. Inner thigh and groin — medial stability and cutting on court.",
           "alts": [
             {
@@ -438,11 +476,10 @@
           "g": "ab-crunch",
           "name": "Ab Crunch Machine",
           "target": "3 × 12",
-          "note": "Seated, so nothing kneels on the operated knee.",
           "alts": [
             {
               "n": "Cable Crunch",
-              "d": "Kneeling — use a mat, skip if kneeling bothers the knee"
+              "d": "Kneeling — use a mat"
             },
             {
               "n": "Plank",
@@ -499,8 +536,6 @@
           "g": "walk-lunge",
           "name": "Walking Lunge",
           "target": "3 × 8 / leg",
-          "flag": "care",
-          "note": "Depth as tolerated.",
           "alts": [
             {
               "n": "Static Lunge",
@@ -508,7 +543,7 @@
             },
             {
               "n": "Reverse Lunge",
-              "d": "Often easier on the knee"
+              "d": "Alternative lunge variation"
             }
           ]
         },
@@ -547,8 +582,7 @@
           "g": "spanish-sq",
           "name": "Spanish Squat",
           "target": "3 × 12",
-          "flag": "care",
-          "note": "Band behind the knees. Normal tempo reps — no long isometric hold. Physio-prescribed.",
+          "note": "Band behind the knees. Normal tempo reps — no long isometric hold.",
           "alts": [
             {
               "n": "Wall Sit",
@@ -610,16 +644,15 @@
           "g": "leg-ext",
           "name": "Single-Leg Leg Extension",
           "target": "3 × 10 / leg",
-          "flag": "care",
-          "note": "One leg at a time, top half of the range only, light. Start well under half a two-leg weight — the whole stack is on one limb. Match reps to what the operated leg can do, then repeat the same on the strong side; the goal is closing the gap, not widening it.",
+          "note": "One leg at a time. Start well under half your two-leg weight — the whole stack is on one limb — and match reps on both sides.",
           "alts": [
             {
               "n": "Leg Extension (both legs)",
-              "d": "If single-leg aggravates anything — same top-half range"
+              "d": "Both legs"
             },
             {
               "n": "Cable Terminal Knee Extension",
-              "d": "Strap behind the knee — more conservative"
+              "d": "Machine taken"
             }
           ]
         },
@@ -645,7 +678,7 @@
           "g": "ham-lying",
           "name": "Lying Hamstring Curl",
           "target": "3 × 12",
-          "note": "Both legs. Unrestricted.",
+          "note": "Both legs.",
           "alts": [
             {
               "n": "Seated Hamstring Curl",
@@ -678,8 +711,7 @@
           "g": "hip",
           "name": "Hip Abduction",
           "target": "3 × 15",
-          "flag": "care",
-          "note": "Legs push outward. Glute medius — the muscle that stops the knee caving inward, so directly protective. Pause briefly at the widest point. One set of abduction, one of adduction, then rest.",
+          "note": "Legs push outward. Glute medius — pause briefly at the widest point. One set of abduction, one of adduction, then rest.",
           "alts": [
             {
               "n": "Cable Hip Abduction",
@@ -696,7 +728,6 @@
           "g": "hip",
           "name": "Hip Adduction",
           "target": "3 × 15",
-          "flag": "care",
           "note": "Legs squeeze inward. Inner thigh and groin — medial stability and cutting on court.",
           "alts": [
             {
@@ -785,9 +816,10 @@
   const dayKey = ['mon', 'mon', 'wed', 'wed', 'thu', 'mon', 'mon'][today.getDay()];
   const stamp = today.toISOString().slice(0, 10);
 
-  let state = { sessions: {}, last: {}, swaps: {} };
+  let state = { sessions: {}, last: {}, swaps: {}, notes: {} };
   let active = dayKey;
   let saveTimer = null;
+  let copyTimer = null;
 
   const $ = id => document.getElementById(id);
   const status = m => { $('wtStatus').textContent = m || ''; };
@@ -817,9 +849,19 @@
 
   async function load() {
     try {
-      const raw = await STORE.get(KEY);
-      if (raw) { state = Object.assign({ sessions: {}, last: {}, swaps: {} }, JSON.parse(raw)); status(''); }
-      else status('No saved history yet — this session will be your first.');
+      let raw = await STORE.get(KEY);
+      let migrated = false;
+      if (!raw) {
+        raw = await STORE.get(LEGACY_KEY);
+        migrated = Boolean(raw);
+      }
+      if (raw) {
+        state = Object.assign({ sessions: {}, last: {}, swaps: {}, notes: {} }, JSON.parse(raw));
+        if (migrated) await STORE.set(KEY, JSON.stringify(state));
+        status('');
+      } else {
+        status('No saved history yet — this session will be your first.');
+      }
     } catch (e) {
       status('No saved history yet — this session will be your first.');
     }
@@ -972,7 +1014,7 @@
       const swapped = state.swaps[active + ':' + ex.id];
       const prev = state.last[ex.id];
 
-      return `<div class="wt-card" data-flag="${ex.flag || ''}" data-done="${doneCount === total ? 1 : 0}"
+      return `<div class="wt-card" data-done="${doneCount === total ? 1 : 0}"
                    aria-expanded="false" data-card="${ex.id}">
         <button class="wt-head" data-toggle="${ex.id}">
           <div class="wt-idx">${label}</div>
@@ -983,7 +1025,7 @@
           <div class="wt-chev">▶</div>
         </button>
         <div class="wt-body">
-          ${ex.note ? `<p class="wt-note" data-flag="${ex.flag || ''}">${ex.note}</p>` : ''}
+          ${ex.note ? `<p class="wt-note">${ex.note}</p>` : ''}
           ${prev && (prev.w || prev.r) ? `<div class="wt-prev">Last time: <b>${(prev.w ? prev.w + 'kg × ' : '') + (prev.r || '?')}</b></div>` : ''}
           ${rows.join('')}
           ${ex.alts ? `
@@ -1008,6 +1050,7 @@
     }).join('');
 
     wire();
+    $('wtNotes').value = (state.notes && state.notes[stamp + ':' + active]) || '';
     progress();
   }
 
@@ -1020,6 +1063,7 @@
     document.querySelectorAll('.wt-in').forEach(inp => inp.oninput = () => {
       cell(inp.dataset.x, +inp.dataset.i)[inp.dataset.f] = inp.value;
       inp.classList.remove('ghost');
+      updateExport();
       save();
     });
 
@@ -1065,6 +1109,104 @@
     });
   }
 
+  function fmtTime(sec) {
+    const n = Number(sec);
+    if (!Number.isFinite(n) || n <= 0) return sec + ' sec';
+    if (n >= 60) {
+      const m = Math.floor(n / 60), s = n % 60;
+      if (s === 0) return m + (m === 1 ? ' minute' : ' minutes');
+      return m + ' min ' + s + ' sec';
+    }
+    return n + ' sec';
+  }
+
+  function buildPrompt() {
+    const dayInfo = PLAN[active];
+    const lines = [];
+    let doneSets = 0, totalSets = 0;
+
+    dayInfo.ex.forEach(ex => {
+      const n = setCount(ex);
+      totalSets += n;
+      const done = [];
+      for (let i = 0; i < n; i++) {
+        const c = cell(ex.id, i);
+        if (c.done) done.push({ w: String(c.w || '').trim(), r: String(c.r || '').trim() });
+      }
+      doneSets += done.length;
+      if (!done.length) return;
+
+      const swapped = state.swaps[active + ':' + ex.id];
+      const name = swapped || ex.name;
+      const tags = [];
+      if (!ex.g) tags.push('warm-up');
+      if (swapped) tags.push('swapped for ' + ex.name);
+      const sideMatch = (ex.target || '').match(/\/\s*(leg|side)\b/i);
+      if (sideMatch) tags.push('per ' + sideMatch[1].toLowerCase());
+      if (ex.bw) tags.push('bodyweight');
+      const label = name + (tags.length ? ' (' + tags.join(', ') + ')' : '');
+
+      let detail = '';
+      if (ex.kind === 'time') {
+        const parts = done.map(s => fmtTime(s.r || ex.def || 0));
+        detail = parts.length === 1 ? parts[0] : parts.length + ' sets (' + parts.join(', ') + ')';
+      } else {
+        const allSame = done.every(s => s.w === done[0].w && s.r === done[0].r);
+        if (allSame) {
+          const s = done[0];
+          const setWord = done.length === 1 ? '1 set' : done.length + ' sets';
+          const repsPart = s.r ? ' of ' + s.r : '';
+          const wtPart = !ex.bw && s.w ? ' at ' + s.w + ' kg' : '';
+          detail = setWord + repsPart + wtPart;
+        } else {
+          detail = done.map(s => {
+            const repsPart = s.r ? s.r + ' reps' : '1 set';
+            const wtPart = !ex.bw && s.w ? ' at ' + s.w + ' kg' : '';
+            return repsPart + wtPart;
+          }).join(', ');
+        }
+      }
+      lines.push('- ' + label + ': ' + detail);
+    });
+
+    if (!lines.length) return { text: '', doneSets, totalSets };
+
+    const dateLong = today.toLocaleDateString('en-GB', {
+      weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+    });
+    const note = ((state.notes && state.notes[stamp + ':' + active]) || '').trim();
+    let text = `Log this workout from ${dateLong} (${dayInfo.label} — ${dayInfo.sub}):\n\n` + lines.join('\n');
+    if (note) text += '\n\nNotes: ' + note;
+    return { text, doneSets, totalSets };
+  }
+
+  function updateExport() {
+    const { text, doneSets, totalSets } = buildPrompt();
+    $('wtExCount').textContent = doneSets ? `${doneSets} / ${totalSets} sets logged` : 'No sets logged yet';
+    $('wtCopy').disabled = !text;
+    $('wtExPre').value = text;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {}
+    }
+    const pre = $('wtExPre');
+    const wasOpen = pre.dataset.open === '1';
+    pre.dataset.open = '1';
+    pre.value = text;
+    pre.focus();
+    pre.select();
+    pre.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (!wasOpen) pre.dataset.open = '0';
+    return ok;
+  }
+
   function progress() {
     const list = PLAN[active].ex;
     let total = 0, done = 0;
@@ -1074,10 +1216,47 @@
       for (let i = 0; i < n; i++) if (cell(ex.id, i).done) done++;
     });
     $('wtProg').style.width = (total ? (done / total) * 100 : 0) + '%';
+    updateExport();
   }
 
+  $('wtNotes').oninput = () => {
+    state.notes = state.notes || {};
+    const v = $('wtNotes').value;
+    if (v.trim()) state.notes[stamp + ':' + active] = v;
+    else delete state.notes[stamp + ':' + active];
+    updateExport();
+    save();
+  };
+
+  $('wtPrevBtn').onclick = () => {
+    const pre = $('wtExPre');
+    const open = pre.dataset.open === '1';
+    pre.dataset.open = open ? '0' : '1';
+    $('wtPrevBtn').setAttribute('aria-expanded', open ? 'false' : 'true');
+    $('wtPrevBtn').textContent = open ? 'Preview ▾' : 'Hide preview ▴';
+  };
+
+  $('wtCopy').onclick = async () => {
+    const { text } = buildPrompt();
+    if (!text) return;
+    const ok = await copyText(text);
+    clearTimeout(copyTimer);
+    if (ok) {
+      $('wtCopy').textContent = 'Copied ✓';
+      copyTimer = setTimeout(() => { $('wtCopy').textContent = 'Copy prompt'; }, 2000);
+    } else {
+      const pre = $('wtExPre');
+      pre.dataset.open = '1';
+      $('wtPrevBtn').setAttribute('aria-expanded', 'true');
+      $('wtPrevBtn').textContent = 'Hide preview ▴';
+      pre.focus();
+      pre.select();
+      status('Clipboard blocked — copy from the preview box below.');
+    }
+  };
+
   $('wtReset').onclick = async () => {
-    state = { sessions: {}, last: {}, swaps: {} };
+    state = { sessions: {}, last: {}, swaps: {}, notes: {} };
     try { await STORE.set(KEY, JSON.stringify(state)); status('History cleared.'); }
     catch (e) { status("Couldn't clear saved history."); }
     render();
