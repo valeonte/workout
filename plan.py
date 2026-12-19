@@ -32,7 +32,6 @@ class Ex:
     q: str = ""
     note: str = ""
     pnote: str = ""
-    flag: bool = False
     kind: str = ""          # "time" for timed work
     default: int | None = None
     bw: bool = False        # bodyweight: no kg field
@@ -65,15 +64,14 @@ ROW_GYM = Ex("row-wu", "Rowing", "5 min easy", kind="time", default=300, warm=Tr
 
 
 def hip_pair() -> tuple[Ex, Ex]:
-    abd = Ex("hip-abd", "Hip Abduction", "3 × 15", q="(machine)", flag=True,
-             note="Legs push outward. Glute medius — the muscle that stops the knee caving "
-                  "inward, so directly protective. Pause briefly at the widest point. "
+    abd = Ex("hip-abd", "Hip Abduction", "3 × 15", q="(machine)",
+             note="Legs push outward. Glute medius — pause briefly at the widest point. "
                   "One set of abduction, one of adduction, then rest.",
-             pnote="Glute medius — frontal-plane control of knee valgus. Alternated set-for-set with adduction.",
+             pnote="Glute medius. Alternated set-for-set with adduction.",
              pair="hip",
              alts=(("Cable Hip Abduction", "Ankle strap, standing, one leg at a time"),
                    ("Band Lateral Walk", "Band above the knees")))
-    add = Ex("hip-add", "Hip Adduction", "3 × 15", q="(machine)", flag=True,
+    add = Ex("hip-add", "Hip Adduction", "3 × 15", q="(machine)",
              note="Legs squeeze inward. Inner thigh and groin — medial stability and "
                   "cutting on court.",
              pnote="Adductor group. Alternated set-for-set with abduction.",
@@ -89,12 +87,11 @@ MON = Day("mon", "Mon", "Machines · legs", "Monday",
           "Full gym · machines &amp; cables · ~60 min", (
     ROW_GYM,
 
-    Ex("leg-press", "Leg Press", "3 × 10", q="(both legs)", flag=True,
-       note="Both legs, heaviest set of the day. Stop at roughly 90° knee bend — set the "
-            "seat so you physically cannot go deeper, do not judge it by feel mid-set.",
-       pnote="Heaviest leg set of the day. Stop at approx. 90° knee flexion; seat set so deeper range is not available.",
-       alts=(("Hack Squat", "Same 90° cap"),
-             ("Seated / Horizontal Leg Press", "Different leg press machine — same 90° cap"))),
+    Ex("leg-press", "Leg Press", "3 × 10", q="(both legs)",
+       note="Both legs, heaviest leg set of the day.",
+       pnote="Heaviest leg set of the day.",
+       alts=(("Hack Squat", "Machine taken"),
+             ("Seated / Horizontal Leg Press", "Different leg press machine"))),
     Ex("pullup", "Assisted Pull-Up", "3 × 8",
        note="Set the assist so the last rep is hard but not a grind.",
        pnote="Assist set so the final rep is hard but controlled.",
@@ -102,33 +99,29 @@ MON = Day("mon", "Mon", "Machines · legs", "Monday",
              ("Machine High Row", "Plate-loaded or selectorised — same lats"))),
 
     Ex("leg-press-stagger", "Staggered Leg Press", "3 × 10 / side",
-       q="(both legs, one foot high, one low)", flag=True,
+       q="(both legs, one foot high, one low)",
        note="Both feet on the platform, one high and one low. Do a set, then swap feet so "
-            "each leg gets both positions. The low foot’s knee bends more, so the 90° cap "
-            "applies to that knee. Lighter than the two-leg press — start with the operated "
-            "leg in the high position.",
-       pnote="Swap foot positions between sets. 90° cap applies to the low-foot knee. Lighter than the level-stance press.",
-       alts=(("Leg Press (both legs, feet level)", "If the stagger aggravates anything"),
-             ("Hack Squat", "Machine taken — same 90° cap"))),
+            "each leg gets both positions. Lighter than the two-leg press.",
+       pnote="Swap foot positions between sets. Lighter than the level-stance press.",
+       alts=(("Leg Press (both legs, feet level)", "Level-stance fallback"),
+             ("Hack Squat", "Machine taken"))),
     Ex("chest-press", "Machine Chest Press", "3 × 10",
        alts=(("Pec Deck", "More fly than press, same area"),
              ("Incline Machine Press", "Different angle"),
              ("Smith Machine Bench Press", "All chest machines busy"))),
 
-    Ex("leg-ext-both", "Leg Extension", "3 × 12", q="(both legs)", flag=True,
-       note="Both legs. Top half of the range only, light. Open-chain — stop if anything "
-            "pinches inside the joint. Thursday carries the single-leg version.",
-       pnote="Top half of range only, light load. Open-chain.",
-       alts=(("Single-Leg Leg Extension", "Progression — exposes the side-to-side gap"),
-             ("Cable Terminal Knee Extension", "Strap behind the knee, straighten against the cable — more conservative"))),
+    Ex("leg-ext-both", "Leg Extension", "3 × 12", q="(both legs)",
+       note="Both legs. Thursday carries the single-leg version.",
+       pnote="Both legs.",
+       alts=(("Single-Leg Leg Extension", "Unilateral progression"),
+             ("Cable Terminal Knee Extension", "Machine taken"))),
     Ex("sh-press", "Machine Shoulder Press", "3 × 10",
        note="Takes over the overhead half of the squat combo on machine days.",
        alts=(("Smith Machine Overhead Press", "Seated, bar in front"),
              ("DB Shoulder Press", "Last resort if every machine is busy"))),
 
     Ex("ham-seated", "Seated Hamstring Curl", "3 × 12", q="(both legs)",
-       note="Both legs. Unrestricted — stronger hamstrings are protective for the knee.",
-       pnote="Unrestricted.",
+       note="Both legs.",
        alts=(("Lying Hamstring Curl", "Seated machine taken"),
              ("Single-Leg Hamstring Curl", "Progression — one side at a time"))),
     Ex("curl", "Cable Bicep Curl", "3 × 12",
@@ -137,7 +130,7 @@ MON = Day("mon", "Mon", "Machines · legs", "Monday",
 
     *hip_pair(),
 
-    Ex("calf-press-soleus", "Soleus Calf Press", "3 × 15", q="(leg press, knees bent)", flag=True,
+    Ex("calf-press-soleus", "Soleus Calf Press", "3 × 15", q="(leg press, knees bent)",
        note="Straight after the leg press — stay on the sled and move your feet down so only "
             "the balls of the feet are on the platform. Knees bent is what targets the soleus "
             "rather than the calf above it. Slow up, slow down.",
@@ -145,9 +138,7 @@ MON = Day("mon", "Mon", "Machines · legs", "Monday",
        alts=(("Seated Calf Raise", "Same bent-knee soleus target"),
              ("Bodyweight Soleus Raise", "Knees bent against a wall"))),
     Ex("ab-crunch", "Ab Crunch Machine", "3 × 12",
-       note="Seated, so nothing kneels on the operated knee.",
-       pnote="Seated — avoids kneeling.",
-       alts=(("Cable Crunch", "Kneeling — use a mat, skip if kneeling bothers the knee"),
+       alts=(("Cable Crunch", "Kneeling — use a mat"),
              ("Plank", "Hold 40s instead of reps"))),
 ))
 
@@ -163,10 +154,9 @@ WED = Day("wed", "Wed", "Work gym", "Wednesday", "Work gym · ~45 min", (
     Ex("bench", "Barbell Bench Press", "3 × 8",
        alts=(("DB Bench Press", "Bar taken"),
              ("DB Floor Press", "No bench free — shorter range"))),
-    Ex("walk-lunge", "Walking Lunge", "3 × 8 / leg", flag=True,
-       note="Depth as tolerated.", pnote="Depth to tolerance.",
+    Ex("walk-lunge", "Walking Lunge", "3 × 8 / leg",
        alts=(("Static Lunge", "No floor space"),
-             ("Reverse Lunge", "Often easier on the knee"))),
+             ("Reverse Lunge", "Alternative lunge variation"))),
 
     Ex("trx-row", "TRX Row", "3 × 10", bw=True, pnote="Bodyweight.",
        alts=(("Cable Seated Row", "Straps taken"),
@@ -176,8 +166,8 @@ WED = Day("wed", "Wed", "Work gym", "Wednesday", "Work gym · ~45 min", (
        pnote="Feet together on bench, legs straight, light load, full hinge.",
        alts=(("Standing Stiff-Leg Deadlift", "Both benches busy — shorter range, same pattern"),)),
 
-    Ex("spanish-sq", "Spanish Squat", "3 × 12", q="(band)", flag=True,
-       note="Band behind the knees. Normal tempo reps — no long isometric hold. Physio-prescribed.",
+    Ex("spanish-sq", "Spanish Squat", "3 × 12", q="(band)",
+       note="Band behind the knees. Normal tempo reps — no long isometric hold.",
        pnote="Band behind knees. Normal-tempo reps, no sustained isometric hold.",
        alts=(("Wall Sit", "No band — hold 30–40s instead of reps"),)),
     Ex("deadbug", "Alternating Dead Bug", "3 × 10", bw=True, pnote="Bodyweight."),
@@ -200,20 +190,18 @@ THU = Day("thu", "Thu", "Machines · upper", "Thursday",
        pnote="Wide grip.",
        alts=(("Assisted Pull-Up", "Pulldown taken"),
              ("Machine High Row", "Same lats"))),
-    Ex("leg-ext", "Single-Leg Leg Extension", "3 × 10 / leg", q="(single leg)", flag=True,
-       note="One leg at a time, top half of the range only, light. Start well under half a "
-            "two-leg weight — the whole stack is on one limb. Match reps to what the operated "
-            "leg can do, then repeat the same on the strong side; the goal is closing the gap, "
-            "not widening it.",
-       pnote="Top half of range only, light. Load set by the operated side; strong side matched, not exceeded.",
-       alts=(("Leg Extension (both legs)", "If single-leg aggravates anything — same top-half range"),
-             ("Cable Terminal Knee Extension", "Strap behind the knee — more conservative"))),
+    Ex("leg-ext", "Single-Leg Leg Extension", "3 × 10 / leg", q="(single leg)",
+       note="One leg at a time. Start well under half your two-leg weight — the whole stack "
+            "is on one limb — and match reps on both sides.",
+       pnote="One leg at a time; match reps on both sides.",
+       alts=(("Leg Extension (both legs)", "Both legs"),
+             ("Cable Terminal Knee Extension", "Machine taken"))),
 
     Ex("incline-machine", "Incline Machine Press", "3 × 10",
        alts=(("Machine Chest Press", "Incline machine taken"),
              ("Pec Deck", "More fly than press"))),
     Ex("ham-lying", "Lying Hamstring Curl", "3 × 12", q="(both legs)",
-       note="Both legs. Unrestricted.", pnote="Unrestricted.",
+       note="Both legs.",
        alts=(("Seated Hamstring Curl", "Lying machine taken"),
              ("Single-Leg Hamstring Curl", "One side at a time"))),
 
@@ -304,7 +292,6 @@ def validate() -> None:
 def tracker_plan_js() -> str:
     def ex_obj(e: Ex) -> dict:
         o: dict = {"id": e.id, "g": e.g, "name": e.name, "target": e.target}
-        if e.flag: o["flag"] = "care"
         if e.kind: o["kind"] = e.kind
         if e.default: o["def"] = e.default
         if e.bw: o["bw"] = True
@@ -361,7 +348,6 @@ def program_sessions() -> str:
         rows, prev_g = [], None
         for e in day.ex:
             cls = []
-            if e.flag: cls.append("flag")
             if e.g != prev_g: cls.append("gs")
             prev_g = e.g
             name = esc(e.name) + (f" <em>{esc(e.q)}</em>" if e.q else "")

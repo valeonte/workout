@@ -159,7 +159,7 @@ DINNER_LIGHT = ("chicken-salad-toast", "omelette-salad", "salmon-veg", "scramble
 
 DINNER_POSTGYM = Slot("dinner", "~20:15", "Post-gym dinner",
                       "Your carbs go here. The one meal not to skip: overnight is when muscle "
-                      "and the knee rebuild. Can't face a meal? Shake in milk + fruit. "
+                      "rebuilds. Can't face a meal? Shake in milk + fruit. "
                       "Metformin with it.",
                       DINNER_FULL + ("shake-milk",), met=True)
 
